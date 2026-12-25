@@ -14,7 +14,7 @@ import {
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
-import { StoryHeader } from "../components/StoryHeader";
+import { PageHeader } from "../components/PageHeader";
 import type { DashboardBundle } from "../types";
 
 export function DemandPlanning({ data }: { data: DashboardBundle }) {
@@ -55,7 +55,6 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
   const naiveModel = data.forecast_backtest.find((m) => m.model === "seasonal_naive_7d");
   const wapeGain =
     bestModel && naiveModel ? naiveModel.mean_wape_pct - bestModel.mean_wape_pct : null;
-  const first30k = Math.round((bandTotals[0]?.total ?? 0) / 1000);
   const avgDailyForecast = Math.round(
     data.forecast_90d.reduce((s, r) => s + r.point_forecast, 0) /
       Math.max(data.forecast_90d.length, 1)
@@ -90,10 +89,9 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
 
   return (
     <div className="space-y-8">
-      <StoryHeader
-        chapter="Demand forecasting and readiness planning"
-        headline={`${bestModel?.model ?? "Holt-Winters"} beats baselines at ${bestModel?.mean_wape_pct.toFixed(1) ?? "N/A"}% WAPE, projecting ~${first30k}k requests in the next 30 days`}
-        context="Trained on 24 months of continuous NYC 311 daily volume and validated with 4-fold rolling-origin backtesting. Volume forecasts do not equal staffing headcount."
+      <PageHeader
+        title="Demand & planning"
+        meta="24-month daily series | 4-fold rolling-origin backtesting & 90-day forecast (volume projection != staffing headcount)"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

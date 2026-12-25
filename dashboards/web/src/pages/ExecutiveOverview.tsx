@@ -15,7 +15,7 @@ import {
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
-import { StoryHeader } from "../components/StoryHeader";
+import { PageHeader } from "../components/PageHeader";
 import type { DashboardBundle } from "../types";
 
 type ExecSortKey =
@@ -36,16 +36,6 @@ export function ExecutiveOverview({
   const [sortAsc, setSortAsc] = useState(false);
 
   const kpi = data.executive_kpis;
-  const topAgency = data.agency_performance[0];
-  const secondAgency = data.agency_performance[1];
-  const highestOverdueAgency = useMemo(
-    () =>
-      [...data.agency_performance].sort(
-        (a, b) => b.overdue_open_requests - a.overdue_open_requests
-      )[0],
-    [data.agency_performance]
-  );
-
   const avgDaily = Math.round(
     data.demand_daily.reduce((sum, d) => sum + d.new_requests, 0) /
       Math.max(data.demand_daily.length, 1)
@@ -71,11 +61,6 @@ export function ExecutiveOverview({
     }
   };
 
-  const headline =
-    topAgency && secondAgency && highestOverdueAgency
-      ? `${topAgency.agency_code} and ${secondAgency.agency_code} absorb ${(topAgency.workload_share_pct + secondAgency.workload_share_pct).toFixed(0)}% of demand, while ${highestOverdueAgency.agency_code} holds ${highestOverdueAgency.overdue_open_requests.toLocaleString()} overdue open requests`
-      : `${kpi.total_requests.toLocaleString()} requests processed with ${kpi.cohort_closure_rate_pct.toFixed(1)}% cohort closure`;
-
   const exceptionFlags: WatchlistFlag[] = data.agency_performance
     .filter(
       (a) =>
@@ -96,10 +81,9 @@ export function ExecutiveOverview({
 
   return (
     <div className="space-y-8">
-      <StoryHeader
-        chapter="Executive overview"
-        headline={headline}
-        context={`Observed window ${kpi.window_start} to ${kpi.window_end}. Top 5 problem categories generate ${top5Share.toFixed(1)}% of total volume; closed-cohort metrics are kept separate from current backlog snapshots.`}
+      <PageHeader
+        title="Executive overview"
+        meta={`Observed window ${kpi.window_start} to ${kpi.window_end} | Closed-cohort metrics separated from current backlog snapshot`}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -17,7 +17,7 @@ import {
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
-import { StoryHeader } from "../components/StoryHeader";
+import { PageHeader } from "../components/PageHeader";
 import type { DashboardBundle, SurvivalSummaryItem } from "../types";
 
 const CURVE_COLORS = ["#0F2537", "#B91C1C", "#B45309", "#1D4ED8", "#64748B"];
@@ -133,11 +133,6 @@ export function AgencyPerformance({
     [data.agency_performance]
   );
 
-  const dynamicHeadline =
-    topBias1 && topBias2
-      ? `Ignoring open requests understates ${topBias1.agency_code} median time by ${(censoringBiasPct(topBias1) ?? 0).toFixed(0)}% and ${topBias2.agency_code} by ${(censoringBiasPct(topBias2) ?? 0).toFixed(0)}%`
-      : "Right-censored survival analysis and case-mix agency benchmarking";
-
   const survivalTitle =
     topOpen72 && lowestOpen72
       ? `${((topOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% of ${topOpen72.agency_code} requests remain open after 72h, vs ${((lowestOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% for ${lowestOpen72.agency_code}`
@@ -162,10 +157,9 @@ export function AgencyPerformance({
 
   return (
     <div className="space-y-8">
-      <StoryHeader
-        chapter="Agency performance and survival diagnostics"
-        headline={dynamicHeadline}
-        context="Right-censored Kaplan-Meier curves and case-mix O/E standardization separate workflow complexity from raw average speed. Observational comparisons never measure employee productivity."
+      <PageHeader
+        title="Agency performance"
+        meta="Right-censored Kaplan-Meier survival & case-mix O/E benchmarking | Observational only, not employee productivity"
         rightControl={
           <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
             Agency group

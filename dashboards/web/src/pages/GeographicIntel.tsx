@@ -16,7 +16,7 @@ import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionW
 import { KpiCard } from "../components/KpiCard";
 import { NycHotspotMap } from "../components/NycHotspotMap";
 import { SectionPanel } from "../components/SectionPanel";
-import { StoryHeader } from "../components/StoryHeader";
+import { PageHeader } from "../components/PageHeader";
 import type { DashboardBundle } from "../types";
 
 const QUAD_COLORS: Record<string, string> = {
@@ -57,11 +57,6 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
       )[0],
     [validBoroughs]
   );
-  const ratioVsTopVol =
-    slowestBorough?.median_resolution_hours && topVolumeBorough?.median_resolution_hours
-      ? slowestBorough.median_resolution_hours / topVolumeBorough.median_resolution_hours
-      : null;
-
   const criticalZipCount = filteredHotspots.filter(
     (z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution"
   ).length;
@@ -88,14 +83,9 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
 
   return (
     <div className="space-y-8">
-      <StoryHeader
-        chapter="Geographic and recurrence intelligence"
-        headline={
-          slowestBorough && topVolumeBorough && ratioVsTopVol
-            ? `${slowestBorough.borough} median resolution (${slowestBorough.median_resolution_hours?.toFixed(1)}h) is ${ratioVsTopVol.toFixed(1)}x slower than ${topVolumeBorough.borough} (${topVolumeBorough.median_resolution_hours?.toFixed(1)}h)`
-            : "Borough performance and ZIP code hotspot distribution"
-        }
-        context="Raw request volume is not population-normalized. Recurring requests within one ZIP code do not establish identical physical incidents."
+      <PageHeader
+        title="Geographic intelligence"
+        meta="Borough & ZIP hotspot monitoring (n >= 50) | Raw counts are not population-normalized; ZIP recurrence != identical incident"
         rightControl={
           <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
             Borough

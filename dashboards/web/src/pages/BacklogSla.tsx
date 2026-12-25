@@ -14,7 +14,7 @@ import {
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
-import { StoryHeader } from "../components/StoryHeader";
+import { PageHeader } from "../components/PageHeader";
 import type { DashboardBundle } from "../types";
 
 export function BacklogSla({
@@ -91,10 +91,9 @@ export function BacklogSla({
 
   return (
     <div className="space-y-8">
-      <StoryHeader
-        chapter="Backlog and SLA governance"
-        headline={`${(unmappedItem?.pct_share ?? 0).toFixed(1)}% of requests lack an official SLA, while ${kpi.open_overdue_rate_pct.toFixed(1)}% of mapped open backlog is overdue`}
-        context="Closed SLA compliance and open overdue rates are reported separately. Requests without an official March 2024 SLA rule are explicitly labeled UNMAPPED rather than pass or fail."
+      <PageHeader
+        title="Backlog & SLA governance"
+        meta="Timestamp-reconstructed open queue | Closed SLA compliance reported separately from open overdue rates"
         rightControl={
           <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
             Agency
