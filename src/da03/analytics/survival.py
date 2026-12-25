@@ -102,7 +102,7 @@ def estimate_km_summary(
     t = t[valid]
     e = e[valid]
 
-    n_total = int(len(t))
+    n_total = len(t)
     n_events = int(np.sum(e == 1))
     n_censored = int(np.sum(e == 0))
     naive_closed_median = float(np.median(t[e == 1])) if n_events > 0 else None
@@ -171,6 +171,6 @@ def log_rank_test(
     return LogRankResult(
         chi2_statistic=round(chi2_stat, 4),
         p_value=p_val,
-        n_group_a=int(len(ta)),
-        n_group_b=int(len(tb)),
+        n_group_a=len(ta),
+        n_group_b=len(tb),
     )
