@@ -1,0 +1,37 @@
+sources:
+  nyc_311_service_requests:
+    dataset_id: erm2-nwe9
+    provider: NYC Open Data (Socrata SODA API)
+    endpoint: https://data.cityofnewyork.us/resource/erm2-nwe9.json
+    primary_key: unique_key
+    update_frequency: daily
+    field_mapping:
+      unique_key: request_id
+      created_date: created_timestamp
+      closed_date: closed_timestamp
+      status: request_status
+      agency: agency_code
+      agency_name: agency_name
+      complaint_type: problem
+      descriptor: problem_detail
+      additional_details: additional_details
+      borough: borough
+      incident_zip: incident_zip
+      latitude: latitude
+      longitude: longitude
+      location: location_raw
+      council_district: council_district
+      police_precinct: police_precinct
+
+  nyc_311_sla:
+    dataset_id: cs9t-e3x8
+    provider: NYC Open Data (Socrata SODA API)
+    endpoint: https://data.cityofnewyork.us/resource/cs9t-e3x8.json
+    update_frequency: periodic
+    last_known_update: "2024-03"
+    field_mapping:
+      agency: agency_code
+      problem: problem
+      problem_details: problem_detail
+      additional_details: additional_details
+      sla_days: official_sla_days

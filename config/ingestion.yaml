@@ -1,0 +1,23 @@
+ingestion:
+  development_window_months: 12
+  target_analytical_window_months: 36
+  batch_size: 50000
+  request_timeout_seconds: 60
+  max_retries: 5
+  backoff_base_seconds: 2.0
+  rate_limit_sleep_seconds: 0.25
+  overlap_window_days: 7
+  partition_by: year
+  cursor_fields:
+    - created_date
+    - unique_key
+  metadata_fields:
+    - source_dataset_id
+    - extraction_started_at
+    - extraction_completed_at
+    - requested_date_range
+    - record_count
+    - file_path
+    - file_checksum
+    - ingestion_status
+    - schema_version

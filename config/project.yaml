@@ -1,0 +1,26 @@
+project:
+  code: DA03
+  name: Public Service Operations Intelligence
+  version: "0.1.0"
+  execution_strategy: local-first
+  timezone: America/New_York
+
+paths:
+  data_root: data
+  raw_dir: data/raw
+  staging_dir: data/staging
+  processed_dir: data/processed
+  exports_dir: data/exports
+  outputs_dir: outputs
+  database_path: database/da03.duckdb
+  sql_dir: sql
+
+database:
+  schemas:
+    - raw_meta
+    - staging
+    - intermediate
+    - dimensions
+    - facts
+    - marts
+    - validation

@@ -1,0 +1,33 @@
+metrics:
+  resolution_time:
+    primary_summary_stat: median
+    tail_percentile: 90
+    unit: hours
+    handle_open_requests: right_censored
+
+  backlog_aging_buckets_days:
+    - label: "0-1 days"
+      min_days: 0
+      max_days: 1
+    - label: "2-7 days"
+      min_days: 2
+      max_days: 7
+    - label: "8-30 days"
+      min_days: 8
+      max_days: 30
+    - label: "31-60 days"
+      min_days: 31
+      max_days: 60
+    - label: "61-90 days"
+      min_days: 61
+      max_days: 90
+    - label: ">90 days"
+      min_days: 91
+      max_days: null
+
+  forecasting:
+    horizons_days: [30, 60, 90]
+    evaluation_metrics:
+      - MAE
+      - RMSE
+      - WAPE

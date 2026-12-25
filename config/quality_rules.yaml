@@ -1,0 +1,28 @@
+quality_rules:
+  primary_key:
+    column: unique_key
+    allow_null: false
+    enforce_unique: true
+
+  timestamps:
+    created_column: created_date
+    closed_column: closed_date
+    min_valid_date: "2020-01-01"
+    allow_future_dates: false
+    enforce_closed_gte_created: true
+
+  geography:
+    nyc_latitude_bounds: [40.4774, 40.9176]
+    nyc_longitude_bounds: [-74.2591, -73.7004]
+    valid_boroughs:
+      - BRONX
+      - BROOKLYN
+      - MANHATTAN
+      - QUEENS
+      - STATEN ISLAND
+      - UNSPECIFIED
+
+  sla_mapping:
+    unmapped_label: UNMAPPED
+    separate_official_and_analytical_targets: true
+    report_coverage_rate: true
