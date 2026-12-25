@@ -3,6 +3,7 @@ import {
   Activity,
   BarChart3,
   ClockAlert,
+  Globe,
   LayoutDashboard,
   MapPin,
   Moon,
@@ -100,6 +101,16 @@ export function App() {
                 <span>{bundle.executive_kpis.total_requests.toLocaleString()} service requests</span>
               </div>
             )}
+            <a
+              href="https://fathul.codesfolio.workers.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit personal portfolio website"
+              title="Portfolio Website"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-200 bg-white/10 hover:bg-white/15 hover:text-white border border-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <Globe className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </a>
             <a
               href="https://github.com/mfathulr/civic-watch"
               target="_blank"
