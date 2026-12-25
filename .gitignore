@@ -71,6 +71,7 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+~$*
 
 # Web dashboard build & dependencies
 node_modules/
