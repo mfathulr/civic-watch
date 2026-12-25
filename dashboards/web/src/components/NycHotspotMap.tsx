@@ -79,13 +79,13 @@ export function NycHotspotMap({ hotspots }: NycHotspotMapProps) {
       });
 
       marker.bindPopup(
-        `<div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; line-height: 1.5;">
-          <div style="font-weight: 600; color: #0F172A;">ZIP ${z.incident_zip} (${z.borough})</div>
+        `<div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; line-height: 1.5; color: #0F172A;">
+          <div style="font-weight: 600;">ZIP ${z.incident_zip} (${z.borough})</div>
           <div style="color: ${color}; font-weight: 500; margin-bottom: 4px;">${z.hotspot_quadrant}</div>
           <div>Requests: <b>${z.total_requests.toLocaleString()}</b></div>
           <div>Median resolution: <b>${z.median_resolution_hours.toFixed(1)}h</b></div>
           <div>Closed SLA: <b>${slaText}</b></div>
-          <div>Dominant problem: <b>${z.dominant_problem}</b></div>
+          <div>Primary issue: <b>${z.dominant_problem}</b></div>
         </div>`
       );
       marker.addTo(group);
@@ -102,10 +102,10 @@ export function NycHotspotMap({ hotspots }: NycHotspotMapProps) {
     <div className="space-y-3">
       <div
         ref={containerRef}
-        className="h-80 w-full rounded-lg border border-[rgba(15,23,42,0.09)] z-0"
-        aria-label="Interactive NYC 311 ZIP code hotspot map"
+        className="h-80 w-full rounded-lg border border-[var(--cw-border)] z-0"
+        aria-label="Interactive NYC 311 ZIP code service map"
       />
-      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#475569]">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--cw-ink-secondary)]">
         {Object.entries(QUAD_COLORS).map(([label, color]) => (
           <span key={label} className="inline-flex items-center gap-1.5">
             <span

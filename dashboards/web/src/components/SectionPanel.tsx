@@ -17,12 +17,16 @@ export function SectionPanel({
 }: SectionPanelProps) {
   return (
     <section
-      className={`bg-white border border-[rgba(15,23,42,0.09)] rounded-xl p-5 sm:p-6 ${className}`}
+      className={`bg-[var(--cw-surface)] border border-[var(--cw-border)] rounded-xl p-5 sm:p-6 ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="max-w-2xl">
-          <h2 className="text-[15px] font-semibold text-[#0F172A] leading-snug">{title}</h2>
-          {question && <p className="text-xs text-[#64748B] mt-1 leading-relaxed">{question}</p>}
+          <h2 className="text-[15px] font-semibold text-[var(--cw-ink-primary)] leading-snug">
+            {title}
+          </h2>
+          {question && (
+            <p className="text-xs text-[var(--cw-ink-muted)] mt-1 leading-relaxed">{question}</p>
+          )}
         </div>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>

@@ -15,19 +15,27 @@ import {
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { NycHotspotMap } from "../components/NycHotspotMap";
-import { SectionPanel } from "../components/SectionPanel";
 import { PageHeader } from "../components/PageHeader";
+import { SectionPanel } from "../components/SectionPanel";
+import { getChartTheme } from "../theme";
 import type { DashboardBundle } from "../types";
 
-const QUAD_COLORS: Record<string, string> = {
-  "Critical: High Demand + Slow Resolution": "#B91C1C",
-  "High Demand + Normal/Fast Resolution": "#B45309",
-  "Lower Demand + Slow Resolution": "#64748B",
-  Baseline: "#93C5FD",
-};
-
-export function GeographicIntel({ data }: { data: DashboardBundle }) {
+export function GeographicIntel({
+  data,
+  isDark,
+}: {
+  data: DashboardBundle;
+  isDark: boolean;
+}) {
   const [selectedBorough, setSelectedBorough] = useState<string>("ALL");
+  const ct = getChartTheme(isDark);
+
+  const quadColors: Record<string, string> = {
+    "Critical: High Demand + Slow Resolution": ct.alert,
+    "High Demand + Normal/Fast Resolution": ct.warn,
+    "Lower Demand + Slow Resolution": ct.barSecondary,
+    Baseline: ct.accent,
+  };
 
   const validBoroughs = useMemo(
     () => data.borough_performance.filter((b) => b.borough !== "UNSPECIFIED"),
@@ -57,6 +65,7 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
       )[0],
     [validBoroughs]
   );
+
   const criticalZipCount = filteredHotspots.filter(
     (z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution"
   ).length;
@@ -74,9 +83,9 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
         .map((z) => ({
           entity: `ZIP ${z.incident_zip} (${z.borough})`,
           severity: "Critical",
-          metricLabel: `Dominant: ${z.dominant_problem}`,
-          observed: `${z.total_requests.toLocaleString()} req | ${z.median_resolution_hours.toFixed(1)}h median`,
-          threshold: "Demand z < 0.5 or Resolution z < 0.5",
+          metricLabel: `Primary issue: ${z.dominant_problem}`,
+          observed: `${z.total_requests.toLocaleString()} requests | ${z.median_resolution_hours.toFixed(1)}h median`,
+          threshold: "High-demand & slow-resolution threshold",
         })),
     [filteredHotspots]
   );
@@ -85,14 +94,14 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
     <div className="space-y-8">
       <PageHeader
         title="Geographic intelligence"
-        meta="Borough & ZIP hotspot monitoring (n >= 50) | Raw counts are not population-normalized; ZIP recurrence != identical incident"
+        meta="Borough and ZIP code service patterns | Raw counts are not population-adjusted; repeated requests in a ZIP do not necessarily indicate the same physical incident"
         rightControl={
-          <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
+          <label className="flex items-center gap-2 text-xs font-medium text-[var(--cw-ink-secondary)]">
             Borough
             <select
               value={selectedBorough}
               onChange={(e) => setSelectedBorough(e.target.value)}
-              className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="border border-[var(--cw-border)] rounded-lg px-3 py-1.5 text-xs bg-[var(--cw-surface)] text-[var(--cw-ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--cw-accent)]"
             >
               {boroughs.map((b) => (
                 <option key={b} value={b}>
@@ -117,38 +126,36 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
           value={`${slowestBorough?.median_resolution_hours?.toFixed(1) ?? "N/A"}h`}
           anchor={`${slowestBorough?.borough ?? "N/A"} vs ${cityMedian.toFixed(1)}h citywide median`}
           status="alert"
-          statusLabel={ratioVsCity ? `${ratioVsCity.toFixed(1)}x city median` : "Alert"}
+          statusLabel={ratioVsCity ? `${ratioVsCity.toFixed(1)}x city median` : "Elevated"}
         />
         <KpiCard
           label={`${slowestBorough?.borough ?? "Borough"} open overdue rate`}
           value={`${slowestBorough?.open_overdue_rate_pct?.toFixed(1) ?? "N/A"}%`}
-          anchor={`Closed SLA compliance ${slowestBorough?.closed_sla_compliance_pct?.toFixed(1) ?? "N/A"}%`}
+          anchor={`Closed SLA attainment ${slowestBorough?.closed_sla_compliance_pct?.toFixed(1) ?? "N/A"}%`}
           status="alert"
           statusLabel="Highest strain"
         />
         <KpiCard
-          label={`Critical dual-risk ZIPs (${selectedBorough})`}
+          label={`Priority dual-risk ZIPs (${selectedBorough})`}
           value={`${criticalZipCount}`}
-          anchor="High demand AND slow resolution (z >= 0.5, n >= 50)"
+          anchor="Areas combining high volume and slow resolution"
           status={criticalZipCount > 0 ? "warn" : "good"}
-          statusLabel="Map highlighted"
+          statusLabel="Highlighted on map"
         />
       </div>
 
-      {/* Primary Spatial Moment: Interactive NYC Leaflet Map */}
       <SectionPanel
-        title={`Interactive NYC 311 ZIP hotspot map (${selectedBorough})`}
-        question="Circle size = request volume; click any ZIP marker to inspect resolution hours, SLA compliance, and dominant problem"
+        title={`New York City ZIP code service map (${selectedBorough})`}
+        question="Marker size reflects request volume; select any ZIP code to review resolution speed, SLA attainment, and primary service issue"
       >
         <NycHotspotMap hotspots={filteredHotspots} />
       </SectionPanel>
 
-      {/* Secondary Diagnostic Pair: Single-Axis Borough Bars + Quadrant Scatter */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
           className="lg:col-span-5"
-          title="Borough median resolution vs citywide benchmark"
-          question={`Single-axis horizontal comparison; dashed line marks ${cityMedian.toFixed(1)}h citywide median`}
+          title="Borough median resolution compared against citywide median"
+          question={`Dashed reference line indicates the ${cityMedian.toFixed(1)}h citywide median`}
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -159,10 +166,10 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
                 layout="vertical"
                 margin={{ top: 4, right: 16, left: 12, bottom: 0 }}
               >
-                <CartesianGrid horizontal={false} stroke="#EEF2F6" />
+                <CartesianGrid horizontal={false} stroke={ct.grid} />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   unit="h"
                   axisLine={false}
                   tickLine={false}
@@ -170,20 +177,28 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
                 <YAxis
                   type="category"
                   dataKey="borough"
-                  tick={{ fontSize: 11, fill: "#0F172A" }}
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   width={92}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
-                <ReferenceLine x={cityMedian} stroke="#0F172A" strokeDasharray="4 4" />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: `1px solid ${ct.tooltipBorder}`,
+                    backgroundColor: ct.tooltipBg,
+                    color: ct.tooltipText,
+                    fontSize: 12,
+                  }}
+                />
+                <ReferenceLine x={cityMedian} stroke={ct.primary} strokeDasharray="4 4" />
                 <Bar dataKey="median_resolution_hours" name="Median resolution (h)" radius={[0, 4, 4, 0]}>
                   {[...validBoroughs]
                     .sort((a, b) => (b.median_resolution_hours ?? 0) - (a.median_resolution_hours ?? 0))
                     .map((b) => (
                       <Cell
                         key={b.borough}
-                        fill={(b.median_resolution_hours ?? 0) > cityMedian ? "#B91C1C" : "#94A3B8"}
+                        fill={(b.median_resolution_hours ?? 0) > cityMedian ? ct.alert : ct.barSecondary}
                       />
                     ))}
                 </Bar>
@@ -194,32 +209,38 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
 
         <SectionPanel
           className="lg:col-span-7"
-          title="ZIP code hotspot quadrants (Demand Z vs Resolution Z)"
-          question="Upper-right quadrant (red) isolates ZIPs with both high demand and slow resolution (n >= 50)"
+          title="ZIP code demand vs resolution speed quadrant"
+          question="Upper-right quadrant highlights ZIP codes experiencing both elevated request volume and prolonged resolution times"
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
-                <CartesianGrid stroke="#EEF2F6" />
+                <CartesianGrid stroke={ct.grid} />
                 <XAxis
                   type="number"
                   dataKey="demand_zscore"
-                  name="Demand Z-Score"
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  name="Demand index"
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   type="number"
                   dataKey="resolution_zscore"
-                  name="Resolution Z-Score"
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  name="Resolution time index"
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
-                  contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: `1px solid ${ct.tooltipBorder}`,
+                    backgroundColor: ct.tooltipBg,
+                    color: ct.tooltipText,
+                    fontSize: 12,
+                  }}
                   formatter={(value: unknown, name: string) => [String(value), name]}
                   labelFormatter={(_, payload) => {
                     const p = payload?.[0]?.payload as {
@@ -230,13 +251,13 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
                     return p ? `ZIP ${p.incident_zip} (${p.borough}) | ${p.dominant_problem}` : "";
                   }}
                 />
-                <ReferenceLine x={0.5} stroke="#94A3B8" strokeDasharray="4 4" />
-                <ReferenceLine y={0.5} stroke="#94A3B8" strokeDasharray="4 4" />
+                <ReferenceLine x={0.5} stroke={ct.refLine} strokeDasharray="4 4" />
+                <ReferenceLine y={0.5} stroke={ct.refLine} strokeDasharray="4 4" />
                 <Scatter data={filteredHotspots} name="ZIP codes">
                   {filteredHotspots.map((entry) => (
                     <Cell
                       key={`${entry.borough}-${entry.incident_zip}`}
-                      fill={QUAD_COLORS[entry.hotspot_quadrant] ?? "#93C5FD"}
+                      fill={quadColors[entry.hotspot_quadrant] ?? ct.accent}
                     />
                   ))}
                 </Scatter>
@@ -247,26 +268,26 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
       </div>
 
       <SectionPanel
-        title="Top recurring ZIP-problem clusters"
-        question="Ranked by total requests and daily frequency; median inter-arrival measured via LAG(created_timestamp)"
+        title="Recurring service issue clusters by ZIP code"
+        question="Ranked by total volume and daily request frequency, with median elapsed time between consecutive reports"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[#E2E8F0] text-left text-xs text-[#64748B]">
+              <tr className="border-b border-[var(--cw-border)] text-left text-xs text-[var(--cw-ink-muted)]">
                 <th className="py-2.5 pr-4 font-medium">Borough</th>
                 <th className="py-2.5 px-3 font-medium">ZIP</th>
-                <th className="py-2.5 px-3 font-medium">Problem</th>
+                <th className="py-2.5 px-3 font-medium">Service category</th>
                 <th className="py-2.5 px-3 font-medium text-right">Requests</th>
-                <th className="py-2.5 px-3 font-medium text-right">Req / day</th>
-                <th className="py-2.5 px-3 font-medium text-right">Inter-arrival (h)</th>
+                <th className="py-2.5 px-3 font-medium text-right">Requests / day</th>
+                <th className="py-2.5 px-3 font-medium text-right">Median interval (h)</th>
                 <th className="py-2.5 pl-3 font-medium text-right">Median resolution (h)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] tabular-nums">
+            <tbody className="divide-y divide-[var(--cw-row-border)] tabular-nums">
               {filteredRecurrence.slice(0, 12).map((row) => (
-                <tr key={`${row.borough}-${row.incident_zip}-${row.problem}`} className="hover:bg-[#F8FAFC]">
-                  <td className="py-2.5 pr-4 font-medium text-[#0F172A]">{row.borough}</td>
+                <tr key={`${row.borough}-${row.incident_zip}-${row.problem}`} className="hover:bg-[var(--cw-surface-alt)]">
+                  <td className="py-2.5 pr-4 font-medium text-[var(--cw-ink-primary)]">{row.borough}</td>
                   <td className="py-2.5 px-3">{row.incident_zip}</td>
                   <td className="py-2.5 px-3">{row.problem}</td>
                   <td className="py-2.5 px-3 text-right">{row.total_requests.toLocaleString()}</td>
@@ -289,8 +310,8 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
       </SectionPanel>
 
       <ExceptionWatchlist
-        title={`Dual-risk ZIP hotspot watchlist (${selectedBorough})`}
-        subtitle="Auto-flagged ZIP codes in the Critical quadrant (both Demand Z-Score >= 0.5 and Resolution Z-Score >= 0.5)"
+        title={`Priority dual-risk ZIP watchlist (${selectedBorough})`}
+        subtitle="ZIP codes combining high request volume and prolonged resolution duration"
         flags={geoWatchFlags}
       />
     </div>

@@ -5,6 +5,8 @@ import {
   ClockAlert,
   LayoutDashboard,
   MapPin,
+  Moon,
+  Sun,
 } from "lucide-react";
 import type { DashboardBundle } from "./types";
 
@@ -30,15 +32,36 @@ const NAV_ITEMS: { key: PageKey; label: string; icon: typeof LayoutDashboard }[]
   { key: "executive", label: "Executive overview", icon: LayoutDashboard },
   { key: "agency", label: "Agency performance", icon: BarChart3 },
   { key: "backlog_sla", label: "Backlog & SLA", icon: ClockAlert },
-  { key: "geography", label: "Geographic intel", icon: MapPin },
+  { key: "geography", label: "Geographic intelligence", icon: MapPin },
   { key: "planning", label: "Demand & planning", icon: Activity },
 ];
+
+function getInitialTheme(): boolean {
+  try {
+    const saved = localStorage.getItem("civic_watch_theme");
+    if (saved === "dark") return true;
+    if (saved === "light") return false;
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
 
 export function App() {
   const [page, setPage] = useState<PageKey>("executive");
   const [drillAgency, setDrillAgency] = useState<string>("ALL");
+  const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
   const [bundle, setBundle] = useState<DashboardBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+    try {
+      localStorage.setItem("civic_watch_theme", isDark ? "dark" : "light");
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [isDark]);
 
   useEffect(() => {
     fetch("./data/dashboard_data.json")
@@ -56,29 +79,50 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F8FA]">
-      <header className="bg-[#0F2537] text-white border-b border-white/10">
+    <div className="min-h-screen flex flex-col bg-[var(--cw-bg)] text-[var(--cw-ink-primary)]">
+      <header className="bg-[var(--cw-header-bg)] text-white border-b border-white/10">
         <div className="max-w-[1400px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
             <div>
               <h1 className="text-base font-semibold tracking-tight">Civic Watch</h1>
               <p className="text-xs text-slate-300">
-                NYC 311 public service operations intelligence
+                Public Service Operations Intelligence
               </p>
             </div>
           </div>
-          {bundle && (
-            <div className="text-xs text-slate-300 tabular-nums text-right">
-              <span>Snapshot cutoff {bundle.executive_kpis.snapshot_cutoff.slice(0, 10)}</span>
-              <span className="mx-2 text-slate-500">|</span>
-              <span>{bundle.executive_kpis.total_requests.toLocaleString()} requests</span>
-            </div>
-          )}
+
+          <div className="flex items-center gap-4">
+            {bundle && (
+              <div className="text-xs text-slate-300 tabular-nums text-right hidden sm:block">
+                <span>Reporting cutoff: {bundle.executive_kpis.snapshot_cutoff.slice(0, 10)}</span>
+                <span className="mx-2 text-slate-500">|</span>
+                <span>{bundle.executive_kpis.total_requests.toLocaleString()} service requests</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         <nav
-          aria-label="Dashboard chapters"
+          aria-label="Dashboard sections"
           className="max-w-[1400px] mx-auto px-6 flex overflow-x-auto gap-1 border-t border-white/10"
         >
           {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
@@ -104,45 +148,49 @@ export function App() {
 
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-6 py-8">
         {error && (
-          <div className="bg-[#FEF2F2] border border-red-200 text-[#B91C1C] rounded-xl p-4 text-sm">
-            Unable to load curated dashboard data ({error}). Run{" "}
-            <code>python scripts/export_dashboard_data.py</code> to regenerate the JSON snapshot.
+          <div className="bg-[var(--cw-alert-soft)] border border-[var(--cw-border)] text-[var(--cw-alert)] rounded-xl p-4 text-sm">
+            Operational dataset could not be loaded ({error}). Refresh the data export and reload the page.
           </div>
         )}
         {!error && !bundle && (
-          <div className="text-sm text-[#475569] py-16 text-center">
-            Loading curated operational marts...
+          <div className="text-sm text-[var(--cw-ink-secondary)] py-16 text-center">
+            Loading operational data...
           </div>
         )}
         {bundle && (
           <Suspense
             fallback={
-              <div className="text-sm text-[#475569] py-16 text-center">Loading view...</div>
+              <div className="text-sm text-[var(--cw-ink-secondary)] py-16 text-center">
+                Loading view...
+              </div>
             }
           >
             {page === "executive" && (
-              <ExecutiveOverview data={bundle} onDrillAgency={handleDrillToAgency} />
+              <ExecutiveOverview data={bundle} isDark={isDark} onDrillAgency={handleDrillToAgency} />
             )}
             {page === "agency" && (
-              <AgencyPerformance data={bundle} onDrillAgency={handleDrillToAgency} />
+              <AgencyPerformance data={bundle} isDark={isDark} onDrillAgency={handleDrillToAgency} />
             )}
             {page === "backlog_sla" && (
               <BacklogSla
                 data={bundle}
+                isDark={isDark}
                 selectedAgency={drillAgency}
                 onSelectAgency={setDrillAgency}
               />
             )}
-            {page === "geography" && <GeographicIntel data={bundle} />}
-            {page === "planning" && <DemandPlanning data={bundle} />}
+            {page === "geography" && <GeographicIntel data={bundle} isDark={isDark} />}
+            {page === "planning" && <DemandPlanning data={bundle} isDark={isDark} />}
           </Suspense>
         )}
       </main>
 
-      <footer className="border-t border-[rgba(15,23,42,0.08)] bg-white py-3.5 px-6 text-xs text-[#64748B]">
+      <footer className="border-t border-[var(--cw-border)] bg-[var(--cw-surface)] py-3.5 px-6 text-xs text-[var(--cw-ink-muted)]">
         <div className="max-w-[1400px] mx-auto flex flex-wrap justify-between gap-2">
-          <span>{bundle?.meta.disclaimer ?? "Independent analytical simulation using NYC Open Data."}</span>
-          <span>Civic Watch (DA03) | DuckDB + SQL + React</span>
+          <span>
+            Independent operational analysis based on public New York City 311 service request records.
+          </span>
+          <span>Civic Watch | Public Service Operations Analytics</span>
         </div>
       </footer>
     </div>

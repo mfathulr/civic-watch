@@ -4,24 +4,62 @@
   :root {
     --cw-bg: #f6f8fa;
     --cw-surface: #ffffff;
+    --cw-surface-alt: #f8fafc;
+    --cw-surface-subtle: #f1f5f9;
     --cw-ink-primary: #0f172a;
     --cw-ink-secondary: #475569;
     --cw-ink-muted: #64748b;
     --cw-border: rgba(15, 23, 42, 0.09);
-    --cw-navy: #0f2537;
+    --cw-row-border: #f1f5f9;
+    --cw-header-bg: #0f2537;
     --cw-accent: #1d4ed8;
+    --cw-accent-soft: #eff6ff;
     --cw-good: #047857;
+    --cw-good-soft: #ecfdf5;
     --cw-warn: #b45309;
+    --cw-warn-soft: #fffbeb;
     --cw-alert: #b91c1c;
+    --cw-alert-soft: #fef2f2;
+  }
+
+  .dark {
+    --cw-bg: #0d1117;
+    --cw-surface: #161b22;
+    --cw-surface-alt: #1c2128;
+    --cw-surface-subtle: #21262d;
+    --cw-ink-primary: #e6edf3;
+    --cw-ink-secondary: #9da7b3;
+    --cw-ink-muted: #7d8590;
+    --cw-border: rgba(240, 246, 252, 0.10);
+    --cw-row-border: rgba(240, 246, 252, 0.06);
+    --cw-header-bg: #0b131e;
+    --cw-accent: #60a5fa;
+    --cw-accent-soft: rgba(96, 165, 250, 0.14);
+    --cw-good: #34d399;
+    --cw-good-soft: rgba(52, 211, 153, 0.14);
+    --cw-warn: #fbbf24;
+    --cw-warn-soft: rgba(251, 191, 36, 0.14);
+    --cw-alert: #f87171;
+    --cw-alert-soft: rgba(248, 113, 113, 0.14);
   }
 
   body {
     font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background-color: var(--cw-bg);
     color: var(--cw-ink-primary);
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Subtle dark-mode basemap treatment for OpenStreetMap tiles */
+  .dark .leaflet-tile-pane {
+    filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(75%);
+  }
+
+  .dark .leaflet-container {
+    background: #0d1117;
   }
 }

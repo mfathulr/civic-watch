@@ -16,11 +16,10 @@ import {
 } from "recharts";
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
-import { SectionPanel } from "../components/SectionPanel";
 import { PageHeader } from "../components/PageHeader";
+import { SectionPanel } from "../components/SectionPanel";
+import { getChartTheme } from "../theme";
 import type { DashboardBundle, SurvivalSummaryItem } from "../types";
-
-const CURVE_COLORS = ["#0F2537", "#B91C1C", "#B45309", "#1D4ED8", "#64748B"];
 
 type AgencySortKey =
   | "total_requests"
@@ -32,19 +31,29 @@ type AgencySortKey =
 function censoringBiasPct(item?: SurvivalSummaryItem): number | null {
   if (!item || !item.km_median_hours || !item.naive_closed_median_hours) return null;
   if (item.naive_closed_median_hours <= 0) return null;
-  return (100 * (item.km_median_hours - item.naive_closed_median_hours)) / item.naive_closed_median_hours;
+  return (
+    (100 * (item.km_median_hours - item.naive_closed_median_hours)) /
+    item.naive_closed_median_hours
+  );
 }
 
 export function AgencyPerformance({
   data,
+  isDark,
   onDrillAgency,
 }: {
   data: DashboardBundle;
+  isDark: boolean;
   onDrillAgency: (agencyCode: string) => void;
 }) {
   const [selectedGroup, setSelectedGroup] = useState<string>("ALL");
   const [sortKey, setSortKey] = useState<AgencySortKey>("total_requests");
   const [sortAsc, setSortAsc] = useState(false);
+  const ct = getChartTheme(isDark);
+
+  const curveColors = isDark
+    ? ["#E6EDF3", "#F87171", "#FBBF24", "#60A5FA", "#8B949E"]
+    : ["#0F2537", "#B91C1C", "#B45309", "#1D4ED8", "#64748B"];
 
   const groups = useMemo(() => {
     const unique = Array.from(new Set(data.agency_performance.map((a) => a.agency_group)));
@@ -94,7 +103,6 @@ export function AgencyPerformance({
     });
   }, [data.survival_curves, data.survival_top_agencies]);
 
-  // Dynamic survival diagnostics computed strictly from data
   const sortedByBias = useMemo(
     () =>
       [...data.survival_summaries]
@@ -136,7 +144,7 @@ export function AgencyPerformance({
   const survivalTitle =
     topOpen72 && lowestOpen72
       ? `${((topOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% of ${topOpen72.agency_code} requests remain open after 72h, vs ${((lowestOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% for ${lowestOpen72.agency_code}`
-      : "Kaplan-Meier survival curves (0-168h)";
+      : "Time-to-close survival curves (0-168h)";
 
   const agencyWatchFlags: WatchlistFlag[] = useMemo(
     () =>
@@ -159,14 +167,14 @@ export function AgencyPerformance({
     <div className="space-y-8">
       <PageHeader
         title="Agency performance"
-        meta="Right-censored Kaplan-Meier survival & case-mix O/E benchmarking | Observational only, not employee productivity"
+        meta="Right-censored time-to-close survival and case-mix-adjusted benchmarking | Observational comparisons do not measure staff productivity"
         rightControl={
-          <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
+          <label className="flex items-center gap-2 text-xs font-medium text-[var(--cw-ink-secondary)]">
             Agency group
             <select
               value={selectedGroup}
               onChange={(e) => setSelectedGroup(e.target.value)}
-              className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="border border-[var(--cw-border)] rounded-lg px-3 py-1.5 text-xs bg-[var(--cw-surface)] text-[var(--cw-ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--cw-accent)]"
             >
               {groups.map((g) => (
                 <option key={g} value={g}>
@@ -180,30 +188,30 @@ export function AgencyPerformance({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label={`${topBias2?.agency_code ?? "Top"} KM median`}
+          label={`${topBias2?.agency_code ?? "Top"} survival median`}
           value={`${topBias2?.km_median_hours?.toFixed(1) ?? "N/A"}h`}
-          anchor={`vs ${topBias2?.naive_closed_median_hours?.toFixed(1) ?? "N/A"}h naive (+${((topBias2?.km_median_hours ?? 0) - (topBias2?.naive_closed_median_hours ?? 0)).toFixed(1)}h bias)`}
+          anchor={`vs ${topBias2?.naive_closed_median_hours?.toFixed(1) ?? "N/A"}h closed-only (+${((topBias2?.km_median_hours ?? 0) - (topBias2?.naive_closed_median_hours ?? 0)).toFixed(1)}h open-queue gap)`}
           status="alert"
-          statusLabel={`${topBias2?.censoring_rate_pct.toFixed(1) ?? "0"}% censored`}
+          statusLabel={`${topBias2?.censoring_rate_pct.toFixed(1) ?? "0"}% open`}
         />
         <KpiCard
-          label={`${topBias1?.agency_code ?? "Second"} KM median`}
+          label={`${topBias1?.agency_code ?? "Second"} survival median`}
           value={`${topBias1?.km_median_hours?.toFixed(1) ?? "N/A"}h`}
-          anchor={`vs ${topBias1?.naive_closed_median_hours?.toFixed(1) ?? "N/A"}h naive (+${((topBias1?.km_median_hours ?? 0) - (topBias1?.naive_closed_median_hours ?? 0)).toFixed(1)}h bias)`}
+          anchor={`vs ${topBias1?.naive_closed_median_hours?.toFixed(1) ?? "N/A"}h closed-only (+${((topBias1?.km_median_hours ?? 0) - (topBias1?.naive_closed_median_hours ?? 0)).toFixed(1)}h open-queue gap)`}
           status="warn"
-          statusLabel={`${topBias1?.censoring_rate_pct.toFixed(1) ?? "0"}% censored`}
+          statusLabel={`${topBias1?.censoring_rate_pct.toFixed(1) ?? "0"}% open`}
         />
         <KpiCard
           label="Highest case-mix O/E ratio"
           value={`${highestOeAgency?.oe_ratio?.toFixed(2) ?? "N/A"}x`}
-          anchor={`${highestOeAgency?.agency_code ?? "N/A"} vs 1.00x citywide problem-group expectation`}
+          anchor={`${highestOeAgency?.agency_code ?? "N/A"} vs 1.00x citywide category expectation`}
           status="alert"
-          statusLabel="Slower than mix"
+          statusLabel="Above expected time"
         />
         <KpiCard
-          label="Top workload pressure score"
+          label="Highest workload pressure"
           value={`${highestPressureAgency?.prioritization_index_0_100?.toFixed(1) ?? "N/A"} / 100`}
-          anchor={`${highestPressureAgency?.agency_code ?? "N/A"} descriptive triage score (not staffing)`}
+          anchor={`${highestPressureAgency?.agency_code ?? "N/A"} triage index (volume, backlog, overdue)`}
           status="alert"
           statusLabel={highestPressureAgency?.pressure_tier ?? "High"}
         />
@@ -213,42 +221,55 @@ export function AgencyPerformance({
         <SectionPanel
           className="lg:col-span-7"
           title={survivalTitle}
-          question="Question: What share of requests remain unresolved at 24h, 72h, and 168h when open requests are properly right-censored?"
+          question="Share of service requests still open over elapsed hours when unresolved requests are retained via Kaplan-Meier estimation"
         >
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={survivalPlotData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#EEF2F6" />
+                <CartesianGrid vertical={false} stroke={ct.grid} />
                 <XAxis
                   dataKey="hour"
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   unit="h"
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   unit="%"
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: `1px solid ${ct.tooltipBorder}`,
+                    backgroundColor: ct.tooltipBg,
+                    color: ct.tooltipText,
+                    fontSize: 12,
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8, color: ct.tick }} />
                 <ReferenceLine
                   y={50}
-                  stroke="#94A3B8"
+                  stroke={ct.refLine}
                   strokeDasharray="4 4"
-                  label={{ value: "50% median line", position: "insideTopRight", fontSize: 11, fill: "#64748B" }}
+                  label={{
+                    value: "50% median line",
+                    position: "insideTopRight",
+                    fontSize: 11,
+                    fill: ct.tick,
+                  }}
                 />
-                <ReferenceLine x={72} stroke="#CBD5E1" strokeDasharray="3 3" />
+                <ReferenceLine x={72} stroke={ct.axis} strokeDasharray="3 3" />
                 {data.survival_top_agencies.map((ag, idx) => (
                   <Line
                     key={ag}
                     type="stepAfter"
                     dataKey={ag}
                     name={ag}
-                    stroke={CURVE_COLORS[idx % CURVE_COLORS.length]}
+                    stroke={curveColors[idx % curveColors.length]}
                     strokeWidth={ag === topOpen72?.agency_code ? 2.8 : 1.8}
                     dot={false}
                   />
@@ -260,8 +281,8 @@ export function AgencyPerformance({
 
         <SectionPanel
           className="lg:col-span-5"
-          title="Case-mix O/E ratio separates fast responders from complex workflows"
-          question="Below 1.0x = faster than expected for problem mix; above 1.0x = slower"
+          title="Case-mix-adjusted Observed-to-Expected (O/E) ratio"
+          question="Values below 1.0x resolve faster than expected for the agency's case mix; above 1.0x resolve slower"
         >
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
@@ -270,23 +291,31 @@ export function AgencyPerformance({
                 layout="vertical"
                 margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
               >
-                <CartesianGrid horizontal={false} stroke="#EEF2F6" />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <CartesianGrid horizontal={false} stroke={ct.grid} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: ct.tick }} axisLine={false} tickLine={false} />
                 <YAxis
                   type="category"
                   dataKey="agency_code"
-                  tick={{ fontSize: 11, fill: "#0F172A" }}
+                  tick={{ fontSize: 11, fill: ct.tick }}
                   width={58}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
-                <ReferenceLine x={1.0} stroke="#0F172A" strokeDasharray="4 4" />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: `1px solid ${ct.tooltipBorder}`,
+                    backgroundColor: ct.tooltipBg,
+                    color: ct.tooltipText,
+                    fontSize: 12,
+                  }}
+                />
+                <ReferenceLine x={1.0} stroke={ct.primary} strokeDasharray="4 4" />
                 <Bar dataKey="oe_ratio" name="O/E ratio" radius={[0, 4, 4, 0]}>
                   {casemixChartData.map((entry) => (
                     <Cell
                       key={entry.agency_code}
-                      fill={(entry.oe_ratio ?? 1) <= 1.0 ? "#047857" : "#B91C1C"}
+                      fill={(entry.oe_ratio ?? 1) <= 1.0 ? ct.good : ct.alert}
                     />
                   ))}
                 </Bar>
@@ -298,12 +327,12 @@ export function AgencyPerformance({
 
       <SectionPanel
         title="Agency benchmark scorecard"
-        question="Click column headers to sort; click any agency row to drill into Backlog & SLA"
+        question="Select column headers to sort; click any agency row to inspect its backlog and SLA details"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[#E2E8F0] text-left text-xs text-[#64748B]">
+              <tr className="border-b border-[var(--cw-border)] text-left text-xs text-[var(--cw-ink-muted)]">
                 <th className="py-2.5 pr-4 font-medium">Agency</th>
                 {(
                   [
@@ -318,25 +347,25 @@ export function AgencyPerformance({
                     <button
                       type="button"
                       onClick={() => toggleSort(key)}
-                      className="inline-flex items-center gap-1 hover:text-[#0F172A] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[var(--cw-ink-primary)] cursor-pointer"
                     >
                       {label}
                       <ArrowUpDown className="w-3 h-3" />
                     </button>
                   </th>
                 ))}
-                <th className="py-2.5 pl-3 font-medium text-right">Tier</th>
+                <th className="py-2.5 pl-3 font-medium text-right">Priority tier</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] tabular-nums">
+            <tbody className="divide-y divide-[var(--cw-row-border)] tabular-nums">
               {filteredAgencies.map((ag) => (
                 <tr
                   key={ag.agency_code}
                   onClick={() => onDrillAgency(ag.agency_code)}
-                  className="hover:bg-[#F8FAFC] cursor-pointer"
-                  title={`Inspect ${ag.agency_code} in Backlog & SLA`}
+                  className="hover:bg-[var(--cw-surface-alt)] cursor-pointer"
+                  title={`View ${ag.agency_code} in Backlog & SLA`}
                 >
-                  <td className="py-2.5 pr-4 font-medium text-[#1D4ED8] hover:underline">
+                  <td className="py-2.5 pr-4 font-medium text-[var(--cw-accent)] hover:underline">
                     {ag.agency_code}
                   </td>
                   <td className="py-2.5 px-3 text-right">{ag.total_requests.toLocaleString()}</td>
@@ -358,10 +387,10 @@ export function AgencyPerformance({
                     <span
                       className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${
                         ag.pressure_tier === "High"
-                          ? "bg-[#FEF2F2] text-[#B91C1C]"
+                          ? "bg-[var(--cw-alert-soft)] text-[var(--cw-alert)]"
                           : ag.pressure_tier === "Medium"
-                            ? "bg-[#FFFBEB] text-[#B45309]"
-                            : "bg-[#F1F5F9] text-[#475569]"
+                            ? "bg-[var(--cw-warn-soft)] text-[var(--cw-warn)]"
+                            : "bg-[var(--cw-surface-subtle)] text-[var(--cw-ink-secondary)]"
                       }`}
                     >
                       {ag.pressure_tier ?? "N/A"}
@@ -376,7 +405,7 @@ export function AgencyPerformance({
 
       <ExceptionWatchlist
         title={`Case-mix exception watchlist (${selectedGroup})`}
-        subtitle="Auto-flagged agencies in the selected group with O/E ratio > 1.20x or pressure index >= 55"
+        subtitle="Agencies in the current selection exceeding 1.20x case-mix O/E ratio or 55 workload pressure index"
         flags={agencyWatchFlags}
       />
     </div>
