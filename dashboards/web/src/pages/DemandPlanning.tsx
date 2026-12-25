@@ -23,15 +23,13 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
       date: h.request_date,
       historical: h.total_requests,
       point_forecast: null as number | null,
-      pi95_lower: null as number | null,
-      pi95_upper: null as number | null,
+      pi95_range: null as [number, number] | null,
     }));
     const fc = data.forecast_90d.map((f) => ({
       date: f.forecast_date,
       historical: null as number | null,
       point_forecast: Math.round(f.point_forecast),
-      pi95_lower: Math.round(f.pi95_lower),
-      pi95_upper: Math.round(f.pi95_upper),
+      pi95_range: [Math.round(f.pi95_lower), Math.round(f.pi95_upper)] as [number, number],
     }));
     return [...hist, ...fc];
   }, [data.forecast_90d, data.forecast_history]);
@@ -55,6 +53,13 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
 
   const bestModel = data.forecast_backtest[0];
   const naiveModel = data.forecast_backtest.find((m) => m.model === "seasonal_naive_7d");
+  const wapeGain =
+    bestModel && naiveModel ? naiveModel.mean_wape_pct - bestModel.mean_wape_pct : null;
+  const first30k = Math.round((bandTotals[0]?.total ?? 0) / 1000);
+  const avgDailyForecast = Math.round(
+    data.forecast_90d.reduce((s, r) => s + r.point_forecast, 0) /
+      Math.max(data.forecast_90d.length, 1)
+  );
 
   const forecastWatchFlags: WatchlistFlag[] = useMemo(() => {
     const flags: WatchlistFlag[] = [];
@@ -67,11 +72,11 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
         threshold: "<= 7.0% WAPE",
       });
     }
-    const peakDay = data.forecast_90d.reduce(
-      (max, cur) => (cur.pi95_upper > max.pi95_upper ? cur : max),
-      data.forecast_90d[0]
-    );
-    if (peakDay) {
+    if (data.forecast_90d.length > 0) {
+      const peakDay = data.forecast_90d.reduce(
+        (max, cur) => (cur.pi95_upper > max.pi95_upper ? cur : max),
+        data.forecast_90d[0]
+      );
       flags.push({
         entity: `Peak 95% upper bound (${peakDay.forecast_date})`,
         severity: "Watch",
@@ -87,16 +92,19 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
     <div className="space-y-8">
       <StoryHeader
         chapter="Demand forecasting and readiness planning"
-        headline={`Holt-Winters beats baselines at ${bestModel?.mean_wape_pct.toFixed(1) ?? "6.2"}% WAPE, projecting ~302k requests in the next 30 days`}
-        context="Trained on 720 continuous daily observations (Jan 2025 to Dec 2026) and validated with 4-fold rolling-origin backtesting. Volume forecasts do not equal staffing headcount."
+        headline={`${bestModel?.model ?? "Holt-Winters"} beats baselines at ${bestModel?.mean_wape_pct.toFixed(1) ?? "N/A"}% WAPE, projecting ~${first30k}k requests in the next 30 days`}
+        context="Trained on 24 months of continuous NYC 311 daily volume and validated with 4-fold rolling-origin backtesting. Volume forecasts do not equal staffing headcount."
       />
 
-      {/* Layer 1: Anchored Horizon KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Backtest WAPE (selected)"
-          value={`${bestModel?.mean_wape_pct.toFixed(1) ?? "6.2"}%`}
-          anchor={`vs ${naiveModel?.mean_wape_pct.toFixed(1) ?? "6.8"}% Seasonal Naive (-0.6 pp error)`}
+          value={`${bestModel?.mean_wape_pct.toFixed(2) ?? "N/A"}%`}
+          anchor={
+            wapeGain !== null && naiveModel
+              ? `vs ${naiveModel.mean_wape_pct.toFixed(2)}% Seasonal Naive (-${wapeGain.toFixed(2)} pp)`
+              : "4-fold out-of-sample WAPE"
+          }
           status="good"
           statusLabel="4-fold validated"
         />
@@ -112,23 +120,36 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
         ))}
       </div>
 
-      {/* Layer 2: Primary 90-Day Forecast Fan Chart (full width anchor) */}
       <SectionPanel
-        title="Citywide daily volume is projected near 10,000 requests/day with widening winter surge bounds"
+        title={`Citywide daily volume is projected near ${avgDailyForecast.toLocaleString()} requests/day with 95% uncertainty band`}
         question="Question: What baseline volume and 95% upper surge scenario should agencies prepare for over the next 90 days?"
       >
         <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={combinedForecast} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <ComposedChart
+              data={combinedForecast}
+              margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+            >
               <CartesianGrid vertical={false} stroke="#EEF2F6" />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} minTickGap={26} axisLine={false} tickLine={false} />
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 11, fill: "#64748B" }}
+                minTickGap={26}
+                axisLine={false}
+                tickLine={false}
+              />
               <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }}
-                formatter={(value: unknown, name: string) => [
-                  value !== null ? Number(value).toLocaleString() : "N/A",
-                  name,
-                ]}
+                formatter={(value: unknown, name: string) => {
+                  if (Array.isArray(value)) {
+                    return [
+                      `${Number(value[0]).toLocaleString()} to ${Number(value[1]).toLocaleString()}`,
+                      name,
+                    ];
+                  }
+                  return [value !== null ? Number(value).toLocaleString() : "N/A", name];
+                }}
               />
               <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
               {cutoffDate && (
@@ -136,19 +157,43 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
                   x={cutoffDate}
                   stroke="#64748B"
                   strokeDasharray="4 4"
-                  label={{ value: "Forecast origin", position: "insideTopLeft", fontSize: 11, fill: "#475569" }}
+                  label={{
+                    value: "Forecast origin",
+                    position: "insideTopLeft",
+                    fontSize: 11,
+                    fill: "#475569",
+                  }}
                 />
               )}
-              <Area type="monotone" dataKey="pi95_upper" name="95% PI upper" stroke="none" fill="#DBEAFE" fillOpacity={0.75} />
-              <Area type="monotone" dataKey="pi95_lower" name="95% PI lower" stroke="none" fill="#FFFFFF" fillOpacity={1} />
-              <Line type="monotone" dataKey="historical" name="Historical (last 60d)" stroke="#0F2537" strokeWidth={1.8} dot={false} />
-              <Line type="monotone" dataKey="point_forecast" name="Holt-Winters forecast" stroke="#1D4ED8" strokeWidth={2.4} dot={false} />
+              <Area
+                type="monotone"
+                dataKey="pi95_range"
+                name="95% prediction interval"
+                stroke="none"
+                fill="#1D4ED8"
+                fillOpacity={0.14}
+              />
+              <Line
+                type="monotone"
+                dataKey="historical"
+                name="Historical (last 60d)"
+                stroke="#0F2537"
+                strokeWidth={1.8}
+                dot={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="point_forecast"
+                name="Holt-Winters forecast"
+                stroke="#1D4ED8"
+                strokeWidth={2.4}
+                dot={false}
+              />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
       </SectionPanel>
 
-      {/* Layer 3: Asymmetric Backtest Table (7 cols) + Single-Axis Pareto Bars (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
           className="lg:col-span-7"

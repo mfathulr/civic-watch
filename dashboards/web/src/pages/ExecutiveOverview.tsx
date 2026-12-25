@@ -1,3 +1,5 @@
+import { useMemo, useState } from "react";
+import { ArrowUpDown } from "lucide-react";
 import {
   Bar,
   CartesianGrid,
@@ -16,26 +18,72 @@ import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
 import type { DashboardBundle } from "../types";
 
-export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
+type ExecSortKey =
+  | "total_requests"
+  | "cohort_closure_rate_pct"
+  | "median_resolution_hours"
+  | "p90_resolution_hours"
+  | "closed_sla_compliance_pct";
+
+export function ExecutiveOverview({
+  data,
+  onDrillAgency,
+}: {
+  data: DashboardBundle;
+  onDrillAgency: (agencyCode: string) => void;
+}) {
+  const [sortKey, setSortKey] = useState<ExecSortKey>("total_requests");
+  const [sortAsc, setSortAsc] = useState(false);
+
   const kpi = data.executive_kpis;
   const topAgency = data.agency_performance[0];
-  const hpd = data.agency_performance.find((a) => a.agency_code === "HPD");
+  const secondAgency = data.agency_performance[1];
+  const highestOverdueAgency = useMemo(
+    () =>
+      [...data.agency_performance].sort(
+        (a, b) => b.overdue_open_requests - a.overdue_open_requests
+      )[0],
+    [data.agency_performance]
+  );
+
   const avgDaily = Math.round(
     data.demand_daily.reduce((sum, d) => sum + d.new_requests, 0) /
       Math.max(data.demand_daily.length, 1)
   );
-  const top5Share = data.problem_pareto[4]?.cumulative_share_pct ?? 45;
+  const top5Share = data.problem_pareto[4]?.cumulative_share_pct ?? 0;
 
-  const headline = hpd
-    ? `${topAgency.agency_code} and HPD absorb ${(topAgency.workload_share_pct + hpd.workload_share_pct).toFixed(0)}% of demand, while HPD drives most overdue backlog`
-    : `${kpi.total_requests.toLocaleString()} requests processed with ${kpi.cohort_closure_rate_pct.toFixed(1)}% cohort closure`;
+  const sortedAgencies = useMemo(() => {
+    return [...data.agency_performance]
+      .sort((a, b) => {
+        const av = a[sortKey] ?? -1;
+        const bv = b[sortKey] ?? -1;
+        return sortAsc ? av - bv : bv - av;
+      })
+      .slice(0, 8);
+  }, [data.agency_performance, sortAsc, sortKey]);
+
+  const toggleSort = (key: ExecSortKey) => {
+    if (sortKey === key) {
+      setSortAsc((prev) => !prev);
+    } else {
+      setSortKey(key);
+      setSortAsc(false);
+    }
+  };
+
+  const headline =
+    topAgency && secondAgency && highestOverdueAgency
+      ? `${topAgency.agency_code} and ${secondAgency.agency_code} absorb ${(topAgency.workload_share_pct + secondAgency.workload_share_pct).toFixed(0)}% of demand, while ${highestOverdueAgency.agency_code} holds ${highestOverdueAgency.overdue_open_requests.toLocaleString()} overdue open requests`
+      : `${kpi.total_requests.toLocaleString()} requests processed with ${kpi.cohort_closure_rate_pct.toFixed(1)}% cohort closure`;
 
   const exceptionFlags: WatchlistFlag[] = data.agency_performance
     .filter(
       (a) =>
         (a.prioritization_index_0_100 ?? 0) >= 55 ||
         (a.closed_sla_compliance_pct !== null && a.closed_sla_compliance_pct < 60) ||
-        (a.open_overdue_rate_pct !== null && a.open_overdue_rate_pct >= 25 && a.overdue_open_requests >= 50)
+        (a.open_overdue_rate_pct !== null &&
+          a.open_overdue_rate_pct >= 25 &&
+          a.overdue_open_requests >= 50)
     )
     .slice(0, 6)
     .map((a) => ({
@@ -54,7 +102,6 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
         context={`Observed window ${kpi.window_start} to ${kpi.window_end}. Top 5 problem categories generate ${top5Share.toFixed(1)}% of total volume; closed-cohort metrics are kept separate from current backlog snapshots.`}
       />
 
-      {/* Layer 1: Anchored Executive KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Total service requests"
@@ -86,7 +133,6 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
         />
       </div>
 
-      {/* Layer 2: Asymmetric Primary Diagnostic (8 cols) + Ranked Summary (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
           className="lg:col-span-8"
@@ -95,23 +141,49 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
         >
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data.backlog_city_daily} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+              <ComposedChart
+                data={data.backlog_city_daily}
+                margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+              >
                 <CartesianGrid vertical={false} stroke="#EEF2F6" />
-                <XAxis dataKey="snapshot_date" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="snapshot_date"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }}
-                  formatter={(value: unknown, name: string) => [Number(value).toLocaleString(), name]}
+                  formatter={(value: unknown, name: string) => [
+                    Number(value).toLocaleString(),
+                    name,
+                  ]}
                 />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
                 <ReferenceLine
                   y={avgDaily}
                   stroke="#94A3B8"
                   strokeDasharray="4 4"
-                  label={{ value: `Avg daily inflow (${avgDaily.toLocaleString()})`, position: "insideTopRight", fontSize: 11, fill: "#64748B" }}
+                  label={{
+                    value: `Avg daily inflow (${avgDaily.toLocaleString()})`,
+                    position: "insideTopRight",
+                    fontSize: 11,
+                    fill: "#64748B",
+                  }}
                 />
-                <Bar dataKey="inflow_new" name="Daily inflow (new)" fill="#CBD5E1" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="outflow_closed" name="Daily outflow (closed)" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+                <Bar
+                  dataKey="inflow_new"
+                  name="Daily inflow (new)"
+                  fill="#CBD5E1"
+                  radius={[3, 3, 0, 0]}
+                />
+                <Bar
+                  dataKey="outflow_closed"
+                  name="Daily outflow (closed)"
+                  fill="#94A3B8"
+                  radius={[3, 3, 0, 0]}
+                />
                 <Line
                   type="monotone"
                   dataKey="open_backlog"
@@ -127,8 +199,8 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
 
         <SectionPanel
           className="lg:col-span-4"
-          title="Five problem types drive nearly half of citywide demand"
-          question="Top categories ranked by request share"
+          title={`Top 5 categories generate ${top5Share.toFixed(1)}% of citywide demand`}
+          question="Ranked by share of reported 311 requests"
         >
           <div className="space-y-3.5">
             {data.problem_pareto.slice(0, 7).map((item) => (
@@ -149,50 +221,71 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
             ))}
           </div>
           <p className="mt-5 pt-3 border-t border-[#F1F5F9] text-xs text-[#64748B] tabular-nums">
-            Citywide closed P90 resolution is {kpi.p90_resolution_hours.toFixed(0)}h vs {kpi.median_resolution_hours.toFixed(1)}h median (long right tail).
+            Citywide closed P90 resolution is {kpi.p90_resolution_hours.toFixed(0)}h vs{" "}
+            {kpi.median_resolution_hours.toFixed(1)}h median (long right tail).
           </p>
         </SectionPanel>
       </div>
 
-      {/* Layer 3: Actionable Exception Table + Ownership Strip */}
       <SectionPanel
         title="Agency workload and resolution exceptions"
-        question="Sorted by volume; compare median hours against citywide median (7.0h) and review SLA coverage before interpreting compliance"
+        question={`Click column headers to sort; click any agency row to drill into Backlog & SLA (citywide median: ${kpi.median_resolution_hours.toFixed(1)}h)`}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-[#E2E8F0] text-left text-xs text-[#64748B]">
                 <th className="py-2.5 pr-4 font-medium">Agency</th>
-                <th className="py-2.5 px-3 font-medium text-right">Requests</th>
-                <th className="py-2.5 px-3 font-medium text-right">Share</th>
-                <th className="py-2.5 px-3 font-medium text-right">Closure</th>
-                <th className="py-2.5 px-3 font-medium text-right">Median (h)</th>
-                <th className="py-2.5 px-3 font-medium text-right">P90 (h)</th>
-                <th className="py-2.5 px-3 font-medium text-right">SLA coverage</th>
-                <th className="py-2.5 pl-3 font-medium text-right">Closed SLA</th>
+                {(
+                  [
+                    ["total_requests", "Requests"],
+                    ["cohort_closure_rate_pct", "Closure"],
+                    ["median_resolution_hours", "Median (h)"],
+                    ["p90_resolution_hours", "P90 (h)"],
+                    ["closed_sla_compliance_pct", "Closed SLA"],
+                  ] as [ExecSortKey, string][]
+                ).map(([key, label]) => (
+                  <th key={key} className="py-2.5 px-3 font-medium text-right">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(key)}
+                      className="inline-flex items-center gap-1 hover:text-[#0F172A] cursor-pointer"
+                    >
+                      {label}
+                      <ArrowUpDown className="w-3 h-3" />
+                    </button>
+                  </th>
+                ))}
+                <th className="py-2.5 pl-3 font-medium text-right">SLA coverage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F5F9] tabular-nums">
-              {data.agency_performance.slice(0, 8).map((ag) => (
-                <tr key={ag.agency_code} className="hover:bg-[#F8FAFC]">
-                  <td className="py-2.5 pr-4 font-medium text-[#0F172A]">
+              {sortedAgencies.map((ag) => (
+                <tr
+                  key={ag.agency_code}
+                  onClick={() => onDrillAgency(ag.agency_code)}
+                  className="hover:bg-[#F8FAFC] cursor-pointer"
+                  title={`Inspect ${ag.agency_code} in Backlog & SLA`}
+                >
+                  <td className="py-2.5 pr-4 font-medium text-[#1D4ED8] hover:underline">
                     {ag.agency_code}
-                    <span className="block text-xs font-normal text-[#64748B] truncate max-w-xs">
+                    <span className="block text-xs font-normal text-[#64748B] no-underline truncate max-w-xs">
                       {ag.agency_name}
                     </span>
                   </td>
                   <td className="py-2.5 px-3 text-right">{ag.total_requests.toLocaleString()}</td>
-                  <td className="py-2.5 px-3 text-right">{ag.workload_share_pct.toFixed(1)}%</td>
-                  <td className="py-2.5 px-3 text-right">{ag.cohort_closure_rate_pct.toFixed(1)}%</td>
                   <td className="py-2.5 px-3 text-right">
-                    {ag.median_resolution_hours !== null ? ag.median_resolution_hours.toFixed(1) : "N/A"}
+                    {ag.cohort_closure_rate_pct.toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 px-3 text-right">
+                    {ag.median_resolution_hours !== null
+                      ? ag.median_resolution_hours.toFixed(1)
+                      : "N/A"}
                   </td>
                   <td className="py-2.5 px-3 text-right">
                     {ag.p90_resolution_hours !== null ? ag.p90_resolution_hours.toFixed(0) : "N/A"}
                   </td>
-                  <td className="py-2.5 px-3 text-right">{ag.sla_coverage_pct.toFixed(1)}%</td>
-                  <td className="py-2.5 pl-3 text-right font-medium">
+                  <td className="py-2.5 px-3 text-right font-medium">
                     {ag.closed_sla_compliance_pct !== null ? (
                       <span
                         className={
@@ -209,6 +302,7 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
                       "N/A"
                     )}
                   </td>
+                  <td className="py-2.5 pl-3 text-right">{ag.sla_coverage_pct.toFixed(1)}%</td>
                 </tr>
               ))}
             </tbody>

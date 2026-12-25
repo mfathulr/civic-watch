@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
@@ -6,12 +6,23 @@ import {
   LayoutDashboard,
   MapPin,
 } from "lucide-react";
-import { AgencyPerformance } from "./pages/AgencyPerformance";
-import { BacklogSla } from "./pages/BacklogSla";
-import { DemandPlanning } from "./pages/DemandPlanning";
-import { ExecutiveOverview } from "./pages/ExecutiveOverview";
-import { GeographicIntel } from "./pages/GeographicIntel";
 import type { DashboardBundle } from "./types";
+
+const ExecutiveOverview = lazy(() =>
+  import("./pages/ExecutiveOverview").then((m) => ({ default: m.ExecutiveOverview }))
+);
+const AgencyPerformance = lazy(() =>
+  import("./pages/AgencyPerformance").then((m) => ({ default: m.AgencyPerformance }))
+);
+const BacklogSla = lazy(() =>
+  import("./pages/BacklogSla").then((m) => ({ default: m.BacklogSla }))
+);
+const GeographicIntel = lazy(() =>
+  import("./pages/GeographicIntel").then((m) => ({ default: m.GeographicIntel }))
+);
+const DemandPlanning = lazy(() =>
+  import("./pages/DemandPlanning").then((m) => ({ default: m.DemandPlanning }))
+);
 
 type PageKey = "executive" | "agency" | "backlog_sla" | "geography" | "planning";
 
@@ -25,6 +36,7 @@ const NAV_ITEMS: { key: PageKey; label: string; icon: typeof LayoutDashboard }[]
 
 export function App() {
   const [page, setPage] = useState<PageKey>("executive");
+  const [drillAgency, setDrillAgency] = useState<string>("ALL");
   const [bundle, setBundle] = useState<DashboardBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +49,11 @@ export function App() {
       .then(setBundle)
       .catch((err: unknown) => setError(String(err)));
   }, []);
+
+  const handleDrillToAgency = (agencyCode: string) => {
+    setDrillAgency(agencyCode);
+    setPage("backlog_sla");
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F8FA]">
@@ -98,13 +115,27 @@ export function App() {
           </div>
         )}
         {bundle && (
-          <>
-            {page === "executive" && <ExecutiveOverview data={bundle} />}
-            {page === "agency" && <AgencyPerformance data={bundle} />}
-            {page === "backlog_sla" && <BacklogSla data={bundle} />}
+          <Suspense
+            fallback={
+              <div className="text-sm text-[#475569] py-16 text-center">Loading view...</div>
+            }
+          >
+            {page === "executive" && (
+              <ExecutiveOverview data={bundle} onDrillAgency={handleDrillToAgency} />
+            )}
+            {page === "agency" && (
+              <AgencyPerformance data={bundle} onDrillAgency={handleDrillToAgency} />
+            )}
+            {page === "backlog_sla" && (
+              <BacklogSla
+                data={bundle}
+                selectedAgency={drillAgency}
+                onSelectAgency={setDrillAgency}
+              />
+            )}
             {page === "geography" && <GeographicIntel data={bundle} />}
             {page === "planning" && <DemandPlanning data={bundle} />}
-          </>
+          </Suspense>
         )}
       </main>
 

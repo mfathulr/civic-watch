@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -17,9 +17,15 @@ import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
 import type { DashboardBundle } from "../types";
 
-export function BacklogSla({ data }: { data: DashboardBundle }) {
-  const [selectedAgency, setSelectedAgency] = useState<string>("ALL");
-
+export function BacklogSla({
+  data,
+  selectedAgency,
+  onSelectAgency,
+}: {
+  data: DashboardBundle;
+  selectedAgency: string;
+  onSelectAgency: (agencyCode: string) => void;
+}) {
   const agencies = useMemo(
     () => ["ALL", ...data.agency_performance.map((a) => a.agency_code)],
     [data.agency_performance]
@@ -52,6 +58,7 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
 
   const mappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "MAPPED");
   const unmappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "UNMAPPED");
+  const dominantAging = data.aging_buckets[0];
   const kpi = data.executive_kpis;
 
   const slaWatchFlags: WatchlistFlag[] = useMemo(
@@ -59,7 +66,9 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
       filteredSla
         .filter(
           (row) =>
-            (row.closed_sla_compliance_pct !== null && row.closed_sla_compliance_pct < 60 && row.eligible_closed_requests >= 100) ||
+            (row.closed_sla_compliance_pct !== null &&
+              row.closed_sla_compliance_pct < 60 &&
+              row.eligible_closed_requests >= 100) ||
             (row.sla_coverage_pct < 50 && row.total_requests >= 500)
         )
         .slice(0, 6)
@@ -84,14 +93,14 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
     <div className="space-y-8">
       <StoryHeader
         chapter="Backlog and SLA governance"
-        headline={`${(unmappedItem?.pct_share ?? 22.5).toFixed(1)}% of requests lack an official SLA, while ${(kpi.open_overdue_rate_pct).toFixed(1)}% of mapped open backlog is overdue`}
+        headline={`${(unmappedItem?.pct_share ?? 0).toFixed(1)}% of requests lack an official SLA, while ${kpi.open_overdue_rate_pct.toFixed(1)}% of mapped open backlog is overdue`}
         context="Closed SLA compliance and open overdue rates are reported separately. Requests without an official March 2024 SLA rule are explicitly labeled UNMAPPED rather than pass or fail."
         rightControl={
           <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
             Agency
             <select
               value={selectedAgency}
-              onChange={(e) => setSelectedAgency(e.target.value)}
+              onChange={(e) => onSelectAgency(e.target.value)}
               className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             >
               {agencies.map((ag) => (
@@ -104,7 +113,6 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
         }
       />
 
-      {/* Layer 1: Anchored KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Official SLA coverage"
@@ -136,7 +144,6 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
         />
       </div>
 
-      {/* Layer 2: Asymmetric Backlog Trend (7 cols) + Aging Buckets (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
           className="lg:col-span-7"
@@ -147,12 +154,31 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={backlogSeries} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#EEF2F6" />
-                <XAxis dataKey="snapshot_date" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="snapshot_date"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                <Line type="monotone" dataKey="open_backlog" name="Total open backlog" stroke="#0F2537" strokeWidth={2.2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="overdue_open" name="Overdue open (mapped SLA)" stroke="#B91C1C" strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line
+                  type="monotone"
+                  dataKey="open_backlog"
+                  name="Total open backlog"
+                  stroke="#0F2537"
+                  strokeWidth={2.2}
+                  dot={{ r: 3 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="overdue_open"
+                  name="Overdue open (mapped SLA)"
+                  stroke="#B91C1C"
+                  strokeWidth={2.2}
+                  dot={{ r: 3 }}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -160,14 +186,23 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
 
         <SectionPanel
           className="lg:col-span-5"
-          title="Most open requests sit in the 2-7 day aging band"
+          title={
+            dominantAging
+              ? `Most open requests sit in the ${dominantAging.aging_bucket} aging band`
+              : "Current open backlog by aging bucket"
+          }
           question="Analytical age bands at snapshot cutoff (not official SLA thresholds)"
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.aging_buckets} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#EEF2F6" />
-                <XAxis dataKey="aging_bucket" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="aging_bucket"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
@@ -179,7 +214,6 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
         </SectionPanel>
       </div>
 
-      {/* Layer 3: SLA Breakdown Table */}
       <SectionPanel
         title="Agency-problem SLA coverage, compliance, and breach duration"
         question="Review SLA coverage alongside closed compliance and open overdue rates"
@@ -205,7 +239,9 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
                   <td className="py-2.5 px-3 text-right">{row.total_requests.toLocaleString()}</td>
                   <td className="py-2.5 px-3 text-right">{row.sla_coverage_pct.toFixed(1)}%</td>
                   <td className="py-2.5 px-3 text-right font-medium">
-                    {row.closed_sla_compliance_pct !== null ? `${row.closed_sla_compliance_pct.toFixed(1)}%` : "N/A"}
+                    {row.closed_sla_compliance_pct !== null
+                      ? `${row.closed_sla_compliance_pct.toFixed(1)}%`
+                      : "N/A"}
                   </td>
                   <td className="py-2.5 px-3 text-right">
                     {row.median_breach_hours_when_breached !== null
@@ -213,7 +249,9 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
                       : "N/A"}
                   </td>
                   <td className="py-2.5 pl-3 text-right">
-                    {row.open_overdue_rate_pct !== null ? `${row.open_overdue_rate_pct.toFixed(1)}%` : "N/A"}
+                    {row.open_overdue_rate_pct !== null
+                      ? `${row.open_overdue_rate_pct.toFixed(1)}%`
+                      : "N/A"}
                   </td>
                 </tr>
               ))}

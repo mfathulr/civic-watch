@@ -5,4 +5,16 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom"],
+          recharts: ["recharts"],
+          leaflet: ["leaflet"],
+          icons: ["lucide-react"],
+        },
+      },
+    },
+  },
 });

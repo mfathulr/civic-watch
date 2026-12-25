@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
+import { NycHotspotMap } from "../components/NycHotspotMap";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
 import type { DashboardBundle } from "../types";
@@ -48,12 +49,27 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
     return data.recurrence_top.filter((r) => r.borough === selectedBorough);
   }, [data.recurrence_top, selectedBorough]);
 
-  const bronx = validBoroughs.find((b) => b.borough === "BRONX");
-  const brooklyn = validBoroughs.find((b) => b.borough === "BROOKLYN");
-  const criticalZipCount = data.zip_hotspots.filter(
+  const topVolumeBorough = validBoroughs[0];
+  const slowestBorough = useMemo(
+    () =>
+      [...validBoroughs].sort(
+        (a, b) => (b.median_resolution_hours ?? 0) - (a.median_resolution_hours ?? 0)
+      )[0],
+    [validBoroughs]
+  );
+  const ratioVsTopVol =
+    slowestBorough?.median_resolution_hours && topVolumeBorough?.median_resolution_hours
+      ? slowestBorough.median_resolution_hours / topVolumeBorough.median_resolution_hours
+      : null;
+
+  const criticalZipCount = filteredHotspots.filter(
     (z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution"
   ).length;
   const cityMedian = data.executive_kpis.median_resolution_hours;
+  const ratioVsCity =
+    slowestBorough?.median_resolution_hours && cityMedian > 0
+      ? slowestBorough.median_resolution_hours / cityMedian
+      : null;
 
   const geoWatchFlags: WatchlistFlag[] = useMemo(
     () =>
@@ -74,7 +90,11 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
     <div className="space-y-8">
       <StoryHeader
         chapter="Geographic and recurrence intelligence"
-        headline={`Bronx median resolution (${bronx?.median_resolution_hours?.toFixed(1) ?? "22.6"}h) is 4.5x slower than Brooklyn (${brooklyn?.median_resolution_hours?.toFixed(1) ?? "5.0"}h)`}
+        headline={
+          slowestBorough && topVolumeBorough && ratioVsTopVol
+            ? `${slowestBorough.borough} median resolution (${slowestBorough.median_resolution_hours?.toFixed(1)}h) is ${ratioVsTopVol.toFixed(1)}x slower than ${topVolumeBorough.borough} (${topVolumeBorough.median_resolution_hours?.toFixed(1)}h)`
+            : "Borough performance and ZIP code hotspot distribution"
+        }
         context="Raw request volume is not population-normalized. Recurring requests within one ZIP code do not establish identical physical incidents."
         rightControl={
           <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
@@ -94,44 +114,51 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
         }
       />
 
-      {/* Layer 1: Anchored KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Highest demand borough"
-          value="Brooklyn"
-          anchor={`${brooklyn?.total_requests.toLocaleString()} requests (${brooklyn?.demand_share_pct.toFixed(1)}% share)`}
+          value={topVolumeBorough?.borough ?? "N/A"}
+          anchor={`${topVolumeBorough?.total_requests.toLocaleString() ?? "0"} requests (${topVolumeBorough?.demand_share_pct.toFixed(1) ?? "0"}% share)`}
           status="neutral"
           statusLabel="Volume leader"
         />
         <KpiCard
           label="Slowest borough median"
-          value={`${bronx?.median_resolution_hours?.toFixed(1) ?? "N/A"}h`}
-          anchor={`Bronx vs ${cityMedian.toFixed(1)}h citywide median`}
+          value={`${slowestBorough?.median_resolution_hours?.toFixed(1) ?? "N/A"}h`}
+          anchor={`${slowestBorough?.borough ?? "N/A"} vs ${cityMedian.toFixed(1)}h citywide median`}
           status="alert"
-          statusLabel="3.2x city median"
+          statusLabel={ratioVsCity ? `${ratioVsCity.toFixed(1)}x city median` : "Alert"}
         />
         <KpiCard
-          label="Bronx open overdue rate"
-          value={`${bronx?.open_overdue_rate_pct?.toFixed(1) ?? "N/A"}%`}
-          anchor={`Closed SLA compliance ${bronx?.closed_sla_compliance_pct?.toFixed(1) ?? "N/A"}% (lowest)`}
+          label={`${slowestBorough?.borough ?? "Borough"} open overdue rate`}
+          value={`${slowestBorough?.open_overdue_rate_pct?.toFixed(1) ?? "N/A"}%`}
+          anchor={`Closed SLA compliance ${slowestBorough?.closed_sla_compliance_pct?.toFixed(1) ?? "N/A"}%`}
           status="alert"
           statusLabel="Highest strain"
         />
         <KpiCard
-          label="Critical dual-risk ZIPs"
+          label={`Critical dual-risk ZIPs (${selectedBorough})`}
           value={`${criticalZipCount}`}
           anchor="High demand AND slow resolution (z >= 0.5, n >= 50)"
-          status="warn"
-          statusLabel="Priority targets"
+          status={criticalZipCount > 0 ? "warn" : "good"}
+          statusLabel="Map highlighted"
         />
       </div>
 
-      {/* Layer 2: Honest Single-Axis Borough Resolution (5 cols) + ZIP Hotspot Quadrant Scatter (7 cols) */}
+      {/* Primary Spatial Moment: Interactive NYC Leaflet Map */}
+      <SectionPanel
+        title={`Interactive NYC 311 ZIP hotspot map (${selectedBorough})`}
+        question="Circle size = request volume; click any ZIP marker to inspect resolution hours, SLA compliance, and dominant problem"
+      >
+        <NycHotspotMap hotspots={filteredHotspots} />
+      </SectionPanel>
+
+      {/* Secondary Diagnostic Pair: Single-Axis Borough Bars + Quadrant Scatter */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
           className="lg:col-span-5"
-          title="Bronx and Manhattan exceed citywide median resolution"
-          question="Single-axis horizontal comparison (no dual-axis distortion); dashed line marks 7.0h citywide median"
+          title="Borough median resolution vs citywide benchmark"
+          question={`Single-axis horizontal comparison; dashed line marks ${cityMedian.toFixed(1)}h citywide median`}
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -143,8 +170,21 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
                 margin={{ top: 4, right: 16, left: 12, bottom: 0 }}
               >
                 <CartesianGrid horizontal={false} stroke="#EEF2F6" />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#64748B" }} unit="h" axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="borough" tick={{ fontSize: 11, fill: "#0F172A" }} width={92} axisLine={false} tickLine={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  unit="h"
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="borough"
+                  tick={{ fontSize: 11, fill: "#0F172A" }}
+                  width={92}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
                 <ReferenceLine x={cityMedian} stroke="#0F172A" strokeDasharray="4 4" />
                 <Bar dataKey="median_resolution_hours" name="Median resolution (h)" radius={[0, 4, 4, 0]}>
@@ -164,21 +204,39 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
 
         <SectionPanel
           className="lg:col-span-7"
-          title="ZIP code hotspot quadrants isolate high-demand, slow-resolution zones"
-          question="Red dots in upper-right quadrant have both Demand Z-Score >= 0.5 and Resolution Z-Score >= 0.5"
+          title="ZIP code hotspot quadrants (Demand Z vs Resolution Z)"
+          question="Upper-right quadrant (red) isolates ZIPs with both high demand and slow resolution (n >= 50)"
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
                 <CartesianGrid stroke="#EEF2F6" />
-                <XAxis type="number" dataKey="demand_zscore" name="Demand Z-Score" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
-                <YAxis type="number" dataKey="resolution_zscore" name="Resolution Z-Score" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  type="number"
+                  dataKey="demand_zscore"
+                  name="Demand Z-Score"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="number"
+                  dataKey="resolution_zscore"
+                  name="Resolution Z-Score"
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
                   contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }}
                   formatter={(value: unknown, name: string) => [String(value), name]}
                   labelFormatter={(_, payload) => {
-                    const p = payload?.[0]?.payload as { incident_zip?: string; borough?: string; dominant_problem?: string } | undefined;
+                    const p = payload?.[0]?.payload as {
+                      incident_zip?: string;
+                      borough?: string;
+                      dominant_problem?: string;
+                    } | undefined;
                     return p ? `ZIP ${p.incident_zip} (${p.borough}) | ${p.dominant_problem}` : "";
                   }}
                 />
@@ -198,10 +256,9 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
         </SectionPanel>
       </div>
 
-      {/* Layer 3: Top Recurring Clusters */}
       <SectionPanel
         title="Top recurring ZIP-problem clusters"
-        question="Ranked by total requests and daily frequency; median inter-arrival under 25 minutes in top clusters"
+        question="Ranked by total requests and daily frequency; median inter-arrival measured via LAG(created_timestamp)"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
@@ -230,7 +287,9 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
                       : "N/A"}
                   </td>
                   <td className="py-2.5 pl-3 text-right">
-                    {row.median_resolution_hours !== null ? row.median_resolution_hours.toFixed(1) : "N/A"}
+                    {row.median_resolution_hours !== null
+                      ? row.median_resolution_hours.toFixed(1)
+                      : "N/A"}
                   </td>
                 </tr>
               ))}

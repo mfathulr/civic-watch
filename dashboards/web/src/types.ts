@@ -124,6 +124,8 @@ export interface ZipHotspotItem {
   median_resolution_hours: number;
   closed_sla_compliance_pct: number | null;
   dominant_problem: string;
+  centroid_lat: number | null;
+  centroid_lon: number | null;
   demand_zscore: number;
   resolution_zscore: number;
   hotspot_quadrant: string;
