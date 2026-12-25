@@ -2,6 +2,15 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.5.0] - Phase 04: Analytical Database & Data Modeling
+
+### Added
+- Dimensional star schema SQL scripts (`sql/03_dimensions/`: `dim_date`, `dim_agency`, `dim_problem`, `dim_geography`, `dim_sla`).
+- Canonical and supporting fact SQL scripts (`sql/04_facts/`: `fact_service_request`, `fact_daily_agency_demand`, `fact_daily_agency_backlog` with timestamp-based historical reconstruction, `fact_daily_problem_demand`, `fact_geographic_service`).
+- Warehouse builder and referential integrity / reconciliation validator (`src/da03/transformation/warehouse_builder.py`, `scripts/build_database.py`).
+- End-to-end warehouse and historical backlog integration test (`tests/integration/test_warehouse_model.py`).
+- Data model & Mermaid ERD documentation (`docs/architecture/data_model.md`, `docs/architecture/erd.md`) and `DEC-010`.
+
 ## [0.4.0] - Phase 03: Data Quality & Standardization
 
 ### Added
