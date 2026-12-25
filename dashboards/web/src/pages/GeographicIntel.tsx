@@ -12,7 +12,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { NycHotspotMap } from "../components/NycHotspotMap";
 import { PageHeader } from "../components/PageHeader";
@@ -74,21 +73,6 @@ export function GeographicIntel({
     slowestBorough?.median_resolution_hours && cityMedian > 0
       ? slowestBorough.median_resolution_hours / cityMedian
       : null;
-
-  const geoWatchFlags: WatchlistFlag[] = useMemo(
-    () =>
-      filteredHotspots
-        .filter((z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution")
-        .slice(0, 6)
-        .map((z) => ({
-          entity: `ZIP ${z.incident_zip} (${z.borough})`,
-          severity: "Critical",
-          metricLabel: `Primary issue: ${z.dominant_problem}`,
-          observed: `${z.total_requests.toLocaleString()} requests | ${z.median_resolution_hours.toFixed(1)}h median`,
-          threshold: "High-demand & slow-resolution threshold",
-        })),
-    [filteredHotspots]
-  );
 
   return (
     <div className="space-y-8">
@@ -308,12 +292,6 @@ export function GeographicIntel({
           </table>
         </div>
       </SectionPanel>
-
-      <ExceptionWatchlist
-        title={`Priority dual-risk ZIP watchlist (${selectedBorough})`}
-        subtitle="ZIP codes combining high request volume and prolonged resolution duration"
-        flags={geoWatchFlags}
-      />
     </div>
   );
 }

@@ -14,7 +14,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
 import { SectionPanel } from "../components/SectionPanel";
@@ -145,23 +144,6 @@ export function AgencyPerformance({
     topOpen72 && lowestOpen72
       ? `${((topOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% of ${topOpen72.agency_code} requests remain open after 72h, vs ${((lowestOpen72.prob_still_open_72h ?? 0) * 100).toFixed(1)}% for ${lowestOpen72.agency_code}`
       : "Time-to-close survival curves (0-168h)";
-
-  const agencyWatchFlags: WatchlistFlag[] = useMemo(
-    () =>
-      filteredAgencies
-        .filter((a) => (a.oe_ratio ?? 0) > 1.2 || (a.prioritization_index_0_100 ?? 0) >= 55)
-        .map((a) => ({
-          entity: a.agency_code,
-          severity:
-            (a.oe_ratio ?? 0) >= 1.5 || (a.prioritization_index_0_100 ?? 0) >= 55
-              ? "Critical"
-              : "Watch",
-          metricLabel: "Case-mix O/E ratio",
-          observed: `${a.oe_ratio?.toFixed(2) ?? "N/A"}x (median ${a.median_resolution_hours?.toFixed(1) ?? "N/A"}h vs expected ${a.expected_casemix_hours?.toFixed(1) ?? "N/A"}h)`,
-          threshold: "<= 1.20x O/E",
-        })),
-    [filteredAgencies]
-  );
 
   return (
     <div className="space-y-8">
@@ -402,12 +384,6 @@ export function AgencyPerformance({
           </table>
         </div>
       </SectionPanel>
-
-      <ExceptionWatchlist
-        title={`Case-mix exception watchlist (${selectedGroup})`}
-        subtitle="Agencies in the current selection exceeding 1.20x case-mix O/E ratio or 55 workload pressure index"
-        flags={agencyWatchFlags}
-      />
     </div>
   );
 }

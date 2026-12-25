@@ -12,7 +12,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
 import { SectionPanel } from "../components/SectionPanel";
@@ -64,24 +63,6 @@ export function ExecutiveOverview({
       setSortAsc(false);
     }
   };
-
-  const exceptionFlags: WatchlistFlag[] = data.agency_performance
-    .filter(
-      (a) =>
-        (a.prioritization_index_0_100 ?? 0) >= 55 ||
-        (a.closed_sla_compliance_pct !== null && a.closed_sla_compliance_pct < 60) ||
-        (a.open_overdue_rate_pct !== null &&
-          a.open_overdue_rate_pct >= 25 &&
-          a.overdue_open_requests >= 50)
-    )
-    .slice(0, 6)
-    .map((a) => ({
-      entity: `${a.agency_code} (${a.agency_group})`,
-      severity: (a.prioritization_index_0_100 ?? 0) >= 55 ? "Critical" : "Watch",
-      metricLabel: "SLA compliance & overdue backlog",
-      observed: `${a.closed_sla_compliance_pct !== null ? `${a.closed_sla_compliance_pct.toFixed(1)}%` : "N/A"} SLA | ${a.overdue_open_requests.toLocaleString()} overdue open`,
-      threshold: ">= 60% SLA, pressure index < 55",
-    }));
 
   return (
     <div className="space-y-8">
@@ -305,12 +286,6 @@ export function ExecutiveOverview({
           </table>
         </div>
       </SectionPanel>
-
-      <ExceptionWatchlist
-        title="Operational watchlist"
-        subtitle="Agencies currently exceeding monitoring thresholds for closed SLA attainment (< 60%), overdue share (>= 25%), or workload pressure (>= 55)"
-        flags={exceptionFlags}
-      />
     </div>
   );
 }

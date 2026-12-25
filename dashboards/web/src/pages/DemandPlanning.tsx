@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
 import { SectionPanel } from "../components/SectionPanel";
@@ -74,33 +73,6 @@ export function DemandPlanning({
     data.forecast_90d.reduce((s, r) => s + r.point_forecast, 0) /
       Math.max(data.forecast_90d.length, 1)
   );
-
-  const forecastWatchFlags: WatchlistFlag[] = useMemo(() => {
-    const flags: WatchlistFlag[] = [];
-    if (bestModel && bestModel.mean_wape_pct > 7.0) {
-      flags.push({
-        entity: MODEL_LABELS[bestModel.model] ?? bestModel.model,
-        severity: "Watch",
-        metricLabel: "Forecast error drift",
-        observed: `${bestModel.mean_wape_pct.toFixed(2)}% WAPE`,
-        threshold: "<= 7.0% WAPE",
-      });
-    }
-    if (data.forecast_90d.length > 0) {
-      const peakDay = data.forecast_90d.reduce(
-        (max, cur) => (cur.pi95_upper > max.pi95_upper ? cur : max),
-        data.forecast_90d[0]
-      );
-      flags.push({
-        entity: `Peak upper bound (${peakDay.forecast_date})`,
-        severity: "Watch",
-        metricLabel: "90-day surge planning ceiling",
-        observed: `${Math.round(peakDay.pi95_upper).toLocaleString()} requests/day (baseline ${Math.round(peakDay.point_forecast).toLocaleString()})`,
-        threshold: "95% prediction interval ceiling",
-      });
-    }
-    return flags;
-  }, [bestModel, data.forecast_90d]);
 
   return (
     <div className="space-y-8">
@@ -286,12 +258,6 @@ export function DemandPlanning({
           </div>
         </SectionPanel>
       </div>
-
-      <ExceptionWatchlist
-        title="Forecast monitoring and surge ceiling"
-        subtitle="Monitors out-of-sample error drift (> 7.0% WAPE) and peak 95% upper bound across the 90-day horizon"
-        flags={forecastWatchFlags}
-      />
     </div>
   );
 }

@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { PageHeader } from "../components/PageHeader";
 import { SectionPanel } from "../components/SectionPanel";
@@ -65,34 +64,6 @@ export function BacklogSla({
   const unmappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "UNMAPPED");
   const dominantAging = data.aging_buckets[0];
   const kpi = data.executive_kpis;
-
-  const slaWatchFlags: WatchlistFlag[] = useMemo(
-    () =>
-      filteredSla
-        .filter(
-          (row) =>
-            (row.closed_sla_compliance_pct !== null &&
-              row.closed_sla_compliance_pct < 60 &&
-              row.eligible_closed_requests >= 100) ||
-            (row.sla_coverage_pct < 50 && row.total_requests >= 500)
-        )
-        .slice(0, 6)
-        .map((row) => ({
-          entity: `${row.agency_code} | ${row.problem}`,
-          severity:
-            row.closed_sla_compliance_pct !== null && row.closed_sla_compliance_pct < 50
-              ? "Critical"
-              : "Watch",
-          metricLabel:
-            row.sla_coverage_pct < 50 ? "Low SLA coverage" : "Low closed SLA attainment",
-          observed:
-            row.sla_coverage_pct < 50
-              ? `${row.sla_coverage_pct.toFixed(1)}% covered (${row.total_requests.toLocaleString()} requests)`
-              : `${row.closed_sla_compliance_pct?.toFixed(1)}% closed SLA (median breach ${row.median_breach_hours_when_breached?.toFixed(1) ?? "N/A"}h)`,
-          threshold: ">= 50% coverage, >= 60% SLA",
-        })),
-    [filteredSla]
-  );
 
   return (
     <div className="space-y-8">
@@ -281,12 +252,6 @@ export function BacklogSla({
           </table>
         </div>
       </SectionPanel>
-
-      <ExceptionWatchlist
-        title={`SLA and coverage watchlist (${selectedAgency})`}
-        subtitle="High-volume service queues below 60% closed SLA attainment or 50% published SLA coverage"
-        flags={slaWatchFlags}
-      />
     </div>
   );
 }
