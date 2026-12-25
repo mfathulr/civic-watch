@@ -2,6 +2,14 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.3.0] - Phase 02: Data Ingestion Engineering
+
+### Added
+- Socrata SODA API client with deterministic keyset pagination (`created_date`, `unique_key`), exponential backoff retries, and rate-limit controls (`src/da03/ingestion/soda_client.py`).
+- Immutable year/month partitioned Parquet snapshot store with SHA-256 checksums and DuckDB metadata tracker (`src/da03/ingestion/snapshot_store.py`).
+- Ingestion orchestrator supporting `initial`, `incremental` (with overlap window), and `reconcile` modes (`src/da03/ingestion/pipeline.py`, `scripts/ingest.py`).
+- Data lineage documentation (`docs/data/data_lineage.md`), `DEC-008`, and unit tests (`test_soda_client.py`, `test_snapshot_store.py`).
+
 ## [0.2.0] - Phase 01: Source Discovery & Data Profiling
 
 ### Added
