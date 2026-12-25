@@ -2,6 +2,14 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.8.0] - Phase 07: Geospatial Intelligence & Recurrence Analysis
+
+### Added
+- Borough performance and ZIP-level problem recurrence SQL marts with inter-arrival hours (`sql/06_analytics/02_geographic_hotspot_and_recurrence.sql`).
+- Geospatial hotspot z-score classification, recurrence summarization, and interactive Folium mapping (`src/da03/geospatial/spatial_analysis.py`).
+- Executed analytical notebooks (`notebooks/06_geospatial_analysis.ipynb`, `notebooks/07_recurrence_analysis.ipynb`) in Bahasa Indonesia with English technical terms.
+- Geographic & recurrence report (`reports/geographic_analysis.md`) and unit tests (`tests/unit/test_geospatial_analysis.py`).
+
 ## [0.7.0] - Phase 06: Exploratory & Statistical Analysis
 
 ### Added
