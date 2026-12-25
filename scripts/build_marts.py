@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 05: Build and reconcile analytical marts in DuckDB."""
+"""Build and reconcile analytical marts in DuckDB."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def main() -> None:
         logger.error("Mart aggregate reconciliation failed.")
         sys.exit(1)
 
-    logger.info("Phase 05 analytical marts build & reconciliation PASSED.")
+    logger.info("Analytical marts build and reconciliation PASSED.")
 
 
 if __name__ == "__main__":

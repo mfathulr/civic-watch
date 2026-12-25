@@ -26,7 +26,7 @@ Last verified against live NYC Open Data Socrata SODA API: **2026-12-25 UTC**.
 3. **SLA Text Format & Duplicates (`cs9t-e3x8`):**
    - `sla_days` is stored as `text`, containing mixed units (`4 days`, `8 hours`, `1 day`) and 761 rules labeled `SLA Not Managed by 311`.
    - 87.52% of sampled requests match an SLA rule with a parseable numeric duration; remaining records must be explicitly labeled `UNMAPPED` or `NOT_MANAGED`.
-   - 4 duplicate combinations exist across `(agency, problem, problem_details, additional_details)` (3,563 rows vs 3,559 unique keys) and must be deduplicated in Phase 03.
+   - 4 duplicate combinations exist across `(agency, problem, problem_details, additional_details)` (3,563 rows vs 3,559 unique keys) and are deduplicated in staging.
 4. **Completeness & Lifecycle Quality (5,000-row sample):**
    - `unique_key` duplicates: `0`
    - Negative durations (`closed_date < created_date`): `0`
@@ -34,7 +34,7 @@ Last verified against live NYC Open Data Socrata SODA API: **2026-12-25 UTC**.
    - Null coordinates: `0.96%`; out-of-NYC-bounds coordinates: `0`
    - Null `descriptor_2`: `58.94%` (expected; optional third hierarchy level)
 
-## 4. Ingestion Feasibility Assessment (Phase 02 Readiness)
+## 4. Ingestion Strategy
 
 - **Feasible:** Both SODA endpoints respond reliably over HTTPS without mandatory authentication for bounded queries, and support optional `X-App-Token` for higher rate limits.
-- **Recommended Strategy:** Start Phase 02 with a **12-month development window** partitioned by year/month, using deterministic keyset pagination on `(created_date, unique_key)` with an overlap window and idempotent Parquet snapshot writes.
+- **Recommended Strategy:** Use date-partitioned extraction partitioned by year/month, using deterministic keyset pagination on `(created_date, unique_key)` with an overlap window and idempotent Parquet snapshot writes.

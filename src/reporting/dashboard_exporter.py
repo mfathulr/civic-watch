@@ -188,7 +188,7 @@ def export_dashboard_bundle(
         recurrence_df = conn.execute("SELECT * FROM marts.mart_geo_zip_recurrence").fetchdf()
         cohort_df = conn.execute("SELECT * FROM marts.mart_statistical_cohort").fetchdf()
 
-        # Optional Phase 08 forecast tables (present when run_forecasting.py has been executed)
+        # Optional forecast tables (present when run_forecasting.py has been executed)
         existing_tables = {
             row[0]
             for row in conn.execute(

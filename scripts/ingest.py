@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 02: Reproducible NYC 311 and Official SLA ingestion."""
+"""Ingest NYC 311 Service Requests and Official SLA raw Parquet snapshots."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 03: Build staging tables and run automated data quality checks."""
+"""Build staging tables and run automated data quality checks."""
 
 from __future__ import annotations
 

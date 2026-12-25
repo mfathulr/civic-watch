@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 04: Build DuckDB analytical dimensions, facts, and validate integrity."""
+"""Build DuckDB analytical dimensions and fact tables, then validate referential integrity."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def main() -> None:
         logger.error("Warehouse referential integrity / reconciliation failed.")
         sys.exit(1)
 
-    logger.info("Phase 04 analytical warehouse build & reconciliation PASSED.")
+    logger.info("Analytical warehouse build and integrity checks PASSED.")
 
 
 if __name__ == "__main__":

@@ -6,15 +6,15 @@ End-to-end public sector operations intelligence platform built on **NYC 311 Ser
 
 ---
 
-## Highlights & Differentiating Methodology
+## Overview & Methodology
 
-- **Reproducible Keyset Ingestion:** Socrata SODA API client using deterministic `(created_date, unique_key)` keyset pagination, exponential backoff retries, immutable year/month Parquet snapshots, SHA-256 checksums, and `raw_meta.ingestion_runs` tracking.
-- **Timestamp-Based Historical Backlog Reconstruction:** Reconstructs end-of-day open backlog using `created_timestamp <= t AND (closed_timestamp IS NULL OR closed_timestamp > t)` rather than current `status`.
-- **Right-Censored Survival Analysis:** Vectorized Kaplan-Meier estimator (95% Greenwood CIs) + Bonferroni-adjusted Log-Rank tests proving substantial downward bias in naive closed-only medians (e.g., HPD `89.66h` naive vs `108.46h` KM median; DOT `27.78h` naive vs `54.41h` KM median).
+- **Keyset Ingestion:** Socrata SODA API client using deterministic `(created_date, unique_key)` keyset pagination, exponential backoff retries, immutable year/month Parquet snapshots, SHA-256 checksums, and `raw_meta.ingestion_runs` tracking.
+- **Historical Backlog Reconstruction:** Reconstructs end-of-day open backlog using `created_timestamp <= t AND (closed_timestamp IS NULL OR closed_timestamp > t)` rather than current `status`.
+- **Right-Censored Survival Analysis:** Vectorized Kaplan-Meier estimator (95% Greenwood CIs) + Bonferroni-adjusted Log-Rank tests showing substantial downward bias in naive closed-only medians (e.g., HPD `89.66h` naive vs `108.46h` KM median; DOT `27.78h` naive vs `54.41h` KM median).
 - **Case-Mix-Adjusted Agency Benchmarking:** Indirect Observed-to-Expected (O/E) standardization + HC3-robust log-linear OLS controlling for `problem_group`, `borough`, and `is_weekend`.
 - **Rolling-Origin Workload Forecasting:** 4-fold expanding-window backtesting on 720 continuous days (`2025-01-03` to `2026-12-23`), where Holt-Winters achieves **6.18% WAPE** (beating Seasonal Naive 6.77% and Moving Average 7.46%) with 30/60/90-day 80%/95% prediction intervals.
-- **Dual SQL + Notebook Analytics:** Production star schema & marts in `sql/` mirrored by 9 executed Jupyter notebooks (`notebooks/`, Bahasa Indonesia explanations + English technical terms).
-- **5-Page Interactive Web Dashboard:** Static **React + Vite + Tailwind + Recharts** app (`dashboards/web/`) reading curated JSON exports from DuckDB, ready for free deployment on Cloudflare Pages, Vercel, or GitHub Pages.
+- **SQL + Notebook Analytics:** Production star schema & marts in `sql/` paired with 9 executed Jupyter notebooks (`notebooks/`).
+- **Interactive Web Dashboard:** Static 5-page web app (`dashboards/web/`) reading curated JSON exports from DuckDB, deployed live at https://civic-watch.pages.dev.
 
 ---
 
@@ -42,9 +42,9 @@ End-to-end public sector operations intelligence platform built on **NYC 311 Ser
 
 ---
 
-## End-to-End Reproduction Guide
+## Getting Started
 
-### 1. Python Environment & DuckDB Setup
+### 1. Environment & DuckDB Setup
 
 ```bash
 uv venv --python 3.12 .venv
@@ -53,7 +53,7 @@ cp .env.example .env
 python scripts/setup.py
 ```
 
-### 2. Run End-to-End Data & Analytical Pipeline
+### 2. Run the Data & Analytics Pipeline
 
 #### Option A: Single-Command Full Refresh (Recommended)
 
@@ -69,27 +69,27 @@ python scripts/refresh_all.py --skip-ingest --skip-forecast
 
 Automated weekly refreshes are also configured via GitHub Actions in `.github/workflows/refresh_dashboard.yml` (runs every Monday at 06:00 UTC and supports manual `workflow_dispatch` triggers). Add `NYC_OPEN_DATA_APP_TOKEN` as a repository secret for higher Socrata API rate limits.
 
-#### Option B: Step-by-Step Phase Execution
+#### Option B: Step-by-Step Pipeline Execution
 
 ```bash
-# Phase 01: Source discovery & bounded profiling
+# 1. Source profiling
 python scripts/profile_sources.py
 
-# Phase 02: Reproducible ingestion (adjust date window as needed)
+# 2. Raw snapshot ingestion (adjust date window as needed)
 python scripts/ingest.py --source all --mode initial --start-date 2026-11-29 --end-date 2026-12-03
 python scripts/ingest.py --source service_requests --mode incremental --end-date 2026-12-05
 
-# Phase 03: Staging standardization & automated data quality checks
+# 3. Staging standardization & data quality checks
 python scripts/run_quality_checks.py
 
-# Phase 04 & 05: Star schema build, marts, and 1:1 reconciliation
+# 4. Star schema warehouse, marts, and 1:1 reconciliation
 python scripts/build_database.py
 python scripts/build_marts.py
 
-# Phase 08: 24-month daily series & 90-day workload forecast
+# 5. 24-month daily demand series & 90-day forecast
 python scripts/run_forecasting.py
 
-# Phase 09: Export curated JSON/CSV bundle for the web dashboard
+# 6. Export curated JSON/CSV bundle for the web dashboard
 python scripts/export_dashboard_data.py
 ```
 

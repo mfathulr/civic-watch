@@ -39,4 +39,4 @@ flowchart TD
 1. **Configuration-Driven:** Endpoints, field mappings, quality bounds, and metric definitions live in `config/*.yaml`.
 2. **Dual SQL + Notebook Analytics:** Production transformations live in `sql/`; analytical walkthroughs, statistical diagnostics, and visual explanations are mirrored in `notebooks/` (Markdown in Bahasa Indonesia, technical terms in English).
 3. **Reproducibility:** Local `data/`, `database/civic_watch.duckdb`, and `outputs/` are excluded from Git and can be rebuilt end-to-end from raw source APIs.
-4. **Quality Gates:** Every phase is verified with automated Pytest checks before advancing.
+4. **Quality Gates:** Core transformations, quality gates, and statistical helpers are covered by automated Pytest suites.

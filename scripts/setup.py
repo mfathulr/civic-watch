@@ -30,7 +30,7 @@ def ensure_local_directories(settings: ProjectSettings) -> list[Path]:
 
 
 def run_setup(settings: ProjectSettings | None = None) -> Path:
-    """Run Phase 00 local environment setup and DuckDB initialization."""
+    """Initialize local working directories and DuckDB schemas."""
     cfg = settings if settings is not None else ProjectSettings.from_files()
     configure_logging(cfg.log_level)
 

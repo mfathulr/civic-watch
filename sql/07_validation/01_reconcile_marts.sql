@@ -1,4 +1,4 @@
--- Purpose: Reconcile total request counts across all Phase 05 analytical marts against canonical facts.fact_service_request.
+-- Purpose: Reconcile total request counts across all analytical marts against canonical facts.fact_service_request.
 -- Target: validation.mart_reconciliation
 -- Expected: row_diff = 0 for every mart check.
 

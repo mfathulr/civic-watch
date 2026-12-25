@@ -1,4 +1,4 @@
-"""Unit tests for Phase 06 survival analysis, case-mix benchmarking, and workload pressure."""
+"""Unit tests for survival analysis, case-mix benchmarking, and workload pressure."""
 
 from __future__ import annotations
 

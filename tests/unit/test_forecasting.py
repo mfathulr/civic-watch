@@ -1,4 +1,4 @@
-"""Unit tests for Phase 08 forecasting models, metrics, and rolling-origin backtesting."""
+"""Unit tests for forecasting models, metrics, and rolling-origin backtesting."""
 
 from __future__ import annotations
 

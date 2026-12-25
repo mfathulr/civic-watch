@@ -8,8 +8,8 @@ flowchart LR
     API2["NYC 311 SLA API (cs9t-e3x8)"] -->|"Full Snapshot"| RAW2["data/raw/sla/sla_snapshot_<run_id>.parquet"]
     RAW1 -->|"SHA-256 + Row Count"| META["civic_watch.duckdb :: raw_meta.ingestion_runs"]
     RAW2 -->|"SHA-256 + Row Count"| META
-    RAW1 -->|"Phase 03 Deduplication (latest run_id per unique_key)"| STG["staging.stg_service_requests"]
-    RAW2 -->|"Phase 03 SLA Parsing & Deduplication"| STG2["staging.stg_sla_rules"]
+    RAW1 -->|"Staging Deduplication (latest run_id per unique_key)"| STG["staging.stg_service_requests"]
+    RAW2 -->|"Staging SLA Parsing & Deduplication"| STG2["staging.stg_sla_rules"]
 ```
 
 ## 2. Ingestion Modes
@@ -22,7 +22,7 @@ flowchart LR
 
 1. Raw snapshots under `data/raw/` are **immutable** and tagged with a unique `run_id` plus SHA-256 checksum.
 2. Failed ingestion runs are **never silently discarded**: exceptions record `ingestion_status = 'FAILED'` in `raw_meta.ingestion_runs` before re-raising.
-3. Because incremental runs intentionally include an overlap window, Phase 03 (`staging`) resolves the latest snapshot version per `unique_key` deterministically using `extraction_started_at` / snapshot ordering.
+3. Because incremental runs intentionally include an overlap window, the `staging` layer resolves the latest snapshot version per `unique_key` deterministically using `extraction_started_at` / snapshot ordering.
 
 ## 4. Execution Instructions
 

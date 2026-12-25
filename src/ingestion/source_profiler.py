@@ -58,7 +58,7 @@ def validate_configured_fields(
 
 
 class SocrataSourceProfiler:
-    """Lightweight read-only client for Phase 01 source discovery and bounded sampling."""
+    """Lightweight read-only client for API source profiling and bounded sampling."""
 
     def __init__(
         self,

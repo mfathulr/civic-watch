@@ -1,4 +1,4 @@
-"""Integration tests for Phase 04 dimensional model, referential integrity, and historical backlog."""
+"""Integration tests for the dimensional model, referential integrity, and historical backlog."""
 
 from __future__ import annotations
 

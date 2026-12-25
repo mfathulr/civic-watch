@@ -1,4 +1,4 @@
-"""Analytical database builder for Phase 04 dimensions, facts, and referential integrity checks."""
+"""Analytical warehouse builder for dimensions, facts, and referential integrity checks."""
 
 from __future__ import annotations
 

@@ -35,7 +35,7 @@ def run_staging_sql(
     sla_parquet_glob: str | None = None,
     export_staging_dir: Path | None = None,
 ) -> dict[str, int]:
-    """Execute Phase 03 SQL staging scripts in DuckDB and optionally export staging Parquet."""
+    """Execute SQL staging scripts in DuckDB and optionally export staging Parquet."""
     db_manager.initialize()
     staging_dir = sql_dir / "01_staging"
     scripts = [
@@ -81,7 +81,7 @@ def run_data_quality_checks(
     db_manager: DuckDBManager,
     report_output_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute automated Phase 03 data quality checks and persist results to validation schema."""
+    """Execute automated data quality checks and persist results to the validation schema."""
     checked_at = datetime.now(tz=UTC).replace(tzinfo=None)
     checks: list[QualityCheckResult] = []
 

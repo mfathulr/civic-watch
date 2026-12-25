@@ -1,4 +1,4 @@
-"""Unit tests for Phase 09 curated dashboard JSON and CSV exporter."""
+"""Unit tests for the curated dashboard JSON and CSV exporter."""
 
 from __future__ import annotations
 

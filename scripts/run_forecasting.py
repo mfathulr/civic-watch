@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 08: Fetch 24-month NYC 311 daily series, run backtest, and save 90d forecast."""
+"""Fetch 24-month NYC 311 daily demand series, run backtesting, and save 90-day forecast."""
 
 from __future__ import annotations
 

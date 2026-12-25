@@ -1,4 +1,4 @@
-"""Unit tests for Phase 07 geospatial hotspot classification, recurrence, and Folium mapping."""
+"""Unit tests for geospatial hotspot classification, recurrence, and Folium mapping."""
 
 from __future__ import annotations
 

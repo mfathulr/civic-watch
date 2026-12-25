@@ -1,4 +1,4 @@
-"""Integration tests for Phase 05 analytical marts and aggregate reconciliation."""
+"""Integration tests for analytical marts and aggregate reconciliation."""
 
 from __future__ import annotations
 

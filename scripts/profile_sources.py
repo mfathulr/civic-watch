@@ -1,4 +1,4 @@
-"""CLI script for Phase 01: Source Discovery & Bounded Data Profiling."""
+"""Profile live NYC 311 and Official SLA API schemas with bounded sampling."""
 
 from __future__ import annotations
 

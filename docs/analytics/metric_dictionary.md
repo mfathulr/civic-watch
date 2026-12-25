@@ -21,7 +21,7 @@ Formal KPI definitions, calculation grains, SQL sources, and known limitations f
 | Metric | Mart / Source | Grain | Formula / Definition | Limitations |
 | --- | --- | --- | --- | --- |
 | `cohort_closure_rate_pct` | `marts.mart_agency_performance` | Agency | `100 * closed_requests / total_requests` within creation cohort | Recent cohorts have lower closure rates due to right-censoring |
-| `median_resolution_hours` | `marts.mart_agency_performance` | Agency | `MEDIAN(resolution_hours)` among closed requests with valid non-negative duration | Excludes open (right-censored) requests; complement with survival analysis (Phase 06) |
+| `median_resolution_hours` | `marts.mart_agency_performance` | Agency | `MEDIAN(resolution_hours)` among closed requests with valid non-negative duration | Excludes open (right-censored) requests; complement with survival analysis (`08_survival_analysis.ipynb`) |
 | `p90_resolution_hours` | `marts.mart_agency_performance` | Agency | `QUANTILE_CONT(resolution_hours, 0.90)` among valid closed requests | Sensitive to long-tail complex cases |
 | `mean_resolution_hours` | `marts.mart_agency_performance` | Agency | `AVG(resolution_hours)` among valid closed requests | Heavily skewed by extreme tail; never use alone to rank agencies |
 

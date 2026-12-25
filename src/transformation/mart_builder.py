@@ -1,4 +1,4 @@
-"""Analytical mart builder and aggregate reconciliation runner for Phase 05."""
+"""Analytical mart builder and aggregate reconciliation runner."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def build_analytical_marts(
     sql_dir: Path,
     export_processed_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute Phase 05 mart SQL scripts, reconcile aggregates, and optionally export Parquet."""
+    """Execute mart SQL scripts, reconcile aggregates, and optionally export Parquet."""
     db_manager.initialize()
     marts_sql_dir = sql_dir / "05_marts"
     validation_sql = sql_dir / "07_validation" / "01_reconcile_marts.sql"

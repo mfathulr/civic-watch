@@ -1,4 +1,4 @@
-"""Unit tests for Phase 01 source discovery and profiling helpers."""
+"""Unit tests for source discovery and profiling helpers."""
 
 from __future__ import annotations
 

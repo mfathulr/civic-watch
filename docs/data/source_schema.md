@@ -31,4 +31,4 @@ Verified against Socrata Metadata API (`/api/views/{dataset_id}.json`) on **2026
 | `problem` | Problem | `text` | `problem` | Level 1 problem category |
 | `problem_details` | Problem_Details | `text` | `problem_detail` | Level 2 problem detail |
 | `additional_details` | Additional Details | `text` | `additional_details` | Level 3 detail (optional) |
-| `sla_days` | SLA | `text` | `official_sla_days` | Raw text (`4 days`, `8 hours`, `SLA Not Managed by 311`); parsed in Phase 03 |
+| `sla_days` | SLA | `text` | `official_sla_days` | Raw text (`4 days`, `8 hours`, `SLA Not Managed by 311`); parsed in staging |

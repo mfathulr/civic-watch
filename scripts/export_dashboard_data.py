@@ -1,4 +1,4 @@
-"""CLI entrypoint for Phase 09: Export curated JSON bundle for the React web dashboard."""
+"""Export curated JSON and CSV bundles for the web dashboard."""
 
 from __future__ import annotations
 
