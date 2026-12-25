@@ -2,6 +2,14 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.6.0] - Phase 05: Core SQL Analytics
+
+### Added
+- Analytical mart SQL scripts (`sql/05_marts/`: Demand, Agency Performance, Backlog & Aging, SLA Performance, Geographic Summary) and reconciliation validation (`sql/07_validation/01_reconcile_marts.sql`).
+- Mart builder and CLI (`src/da03/transformation/mart_builder.py`, `scripts/build_marts.py`) exporting curated Parquet marts to `data/processed/`.
+- Four executed analytical walkthrough notebooks in Bahasa Indonesia with English technical terms (`02_demand_eda.ipynb`, `03_resolution_analysis.ipynb`, `04_backlog_analysis.ipynb`, `05_sla_analysis.ipynb`).
+- Formal Metric Dictionary (`docs/analytics/metric_dictionary.md`) and end-to-end mart reconciliation test (`tests/integration/test_marts_reconciliation.py`).
+
 ## [0.5.0] - Phase 04: Analytical Database & Data Modeling
 
 ### Added
