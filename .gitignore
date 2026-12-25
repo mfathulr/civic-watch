@@ -22,6 +22,10 @@ CLAUDE.md
 GEMINI.md
 PROJECT_BRIEF.md
 PROJECT_ROADMAP.md
+CHANGELOG.md
+
+# Local reports & presentation artifacts
+reports/
 
 # Unnecessary internal/audit/scratch docs
 *_audit.md

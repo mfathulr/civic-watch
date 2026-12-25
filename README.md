@@ -34,13 +34,11 @@ End-to-end public sector operations intelligence platform built on **NYC 311 Ser
 
 ---
 
-## Executive Reports & Documentation
+## Architecture & Governance Documentation
 
-- **Executive Summary:** `reports/executive_summary.md`
-- **Business Recommendations:** `reports/business_recommendations.md`
-- **Geographic & Recurrence Report:** `reports/geographic_analysis.md`
-- **Forecasting Report:** `reports/forecasting_report.md`
-- **Architecture & Data Governance:** `docs/architecture/system_architecture.md`, `docs/architecture/data_model.md`, `docs/architecture/erd.md`, `docs/data/source_registry.md`, `docs/data/data_quality.md`, `docs/analytics/metric_dictionary.md`, `docs/analytics/statistical_methods.md`, `docs/analytics/forecasting_methodology.md`, `docs/decisions/decision_log.md`
+- **Architecture & Data Model:** `docs/architecture/system_architecture.md`, `docs/architecture/data_model.md`, `docs/architecture/erd.md`
+- **Data Governance:** `docs/data/source_registry.md`, `docs/data/source_schema.md`, `docs/data/data_dictionary.md`, `docs/data/data_lineage.md`, `docs/data/data_quality.md`
+- **Analytics & Decisions:** `docs/analytics/metric_dictionary.md`, `docs/analytics/statistical_methods.md`, `docs/analytics/forecasting_methodology.md`, `docs/decisions/decision_log.md`
 
 ---
 
