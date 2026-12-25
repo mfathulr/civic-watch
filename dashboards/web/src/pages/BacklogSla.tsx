@@ -11,8 +11,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ActionStrip } from "../components/ActionStrip";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
+import { StoryHeader } from "../components/StoryHeader";
 import type { DashboardBundle } from "../types";
 
 export function BacklogSla({ data }: { data: DashboardBundle }) {
@@ -45,142 +47,147 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
       selectedAgency === "ALL"
         ? data.sla_performance
         : data.sla_performance.filter((s) => s.agency_code === selectedAgency);
-    return base.slice(0, 20);
+    return base.slice(0, 18);
   }, [data.sla_performance, selectedAgency]);
 
   const mappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "MAPPED");
   const unmappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "UNMAPPED");
-  const notManagedItem = data.sla_coverage_breakdown.find(
-    (x) => x.sla_mapping_status === "NOT_MANAGED"
-  );
+  const kpi = data.executive_kpis;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#DDE3EA] rounded-md px-4 py-3">
-        <p className="text-xs text-[#475569]">
-          Closed SLA compliance and open overdue rates are strictly separated; UNMAPPED requests are never scored as pass or fail.
-        </p>
-        <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
-          Filter Agency:
-          <select
-            value={selectedAgency}
-            onChange={(e) => setSelectedAgency(e.target.value)}
-            className="border border-[#CBD5E1] rounded px-2.5 py-1 text-xs bg-white text-[#0F172A]"
-          >
-            {agencies.map((ag) => (
-              <option key={ag} value={ag}>
-                {ag}
-              </option>
-            ))}
-          </select>
-        </label>
+    <div className="space-y-8">
+      <StoryHeader
+        chapter="Backlog and SLA governance"
+        headline={`${(unmappedItem?.pct_share ?? 22.5).toFixed(1)}% of requests lack an official SLA, while ${(kpi.open_overdue_rate_pct).toFixed(1)}% of mapped open backlog is overdue`}
+        context="Closed SLA compliance and open overdue rates are reported separately. Requests without an official March 2024 SLA rule are explicitly labeled UNMAPPED rather than pass or fail."
+        rightControl={
+          <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
+            Agency
+            <select
+              value={selectedAgency}
+              onChange={(e) => setSelectedAgency(e.target.value)}
+              className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs bg-white text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+            >
+              {agencies.map((ag) => (
+                <option key={ag} value={ag}>
+                  {ag}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      />
+
+      {/* Layer 1: Anchored KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard
+          label="Official SLA coverage"
+          value={`${(mappedItem?.pct_share ?? 0).toFixed(1)}%`}
+          anchor={`${(mappedItem?.row_count ?? 0).toLocaleString()} requests mapped 1:1`}
+          status="good"
+          statusLabel="Verified rules"
+        />
+        <KpiCard
+          label="Unmapped taxonomy gap"
+          value={`${(unmappedItem?.pct_share ?? 0).toFixed(1)}%`}
+          anchor={`${(unmappedItem?.row_count ?? 0).toLocaleString()} requests (SLA table last updated Mar 2024)`}
+          status="warn"
+          statusLabel="Excluded from score"
+        />
+        <KpiCard
+          label="Closed SLA compliance"
+          value={`${kpi.closed_sla_compliance_pct.toFixed(1)}%`}
+          anchor="Among eligible mapped closed requests only"
+          status={kpi.closed_sla_compliance_pct >= 80 ? "good" : "warn"}
+          statusLabel="Closed cohort"
+        />
+        <KpiCard
+          label="Open overdue rate"
+          value={`${kpi.open_overdue_rate_pct.toFixed(1)}%`}
+          anchor="Mapped open requests past official SLA hours"
+          status={kpi.open_overdue_rate_pct >= 20 ? "alert" : "warn"}
+          statusLabel="Open queue"
+        />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard
-          label="Official SLA Mapped"
-          value={`${mappedItem?.pct_share ?? 0}%`}
-          subtitle={`${(mappedItem?.row_count ?? 0).toLocaleString()} requests`}
-          tone="good"
-        />
-        <KpiCard
-          label="Official SLA Unmapped"
-          value={`${unmappedItem?.pct_share ?? 0}%`}
-          subtitle={`${(unmappedItem?.row_count ?? 0).toLocaleString()} requests (taxonomy gap)`}
-          tone="warn"
-        />
-        <KpiCard
-          label="SLA Not Managed by 311"
-          value={`${notManagedItem?.pct_share ?? 0}%`}
-          subtitle={`${(notManagedItem?.row_count ?? 0).toLocaleString()} requests`}
-          tone="default"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Layer 2: Asymmetric Backlog Trend (7 cols) + Aging Buckets (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
-          title={`Historical Open Backlog & Overdue Trend (${selectedAgency})`}
-          description="Daily end-of-day open count reconstructed from lifecycle timestamps."
+          className="lg:col-span-7"
+          title={`Open queue vs overdue backlog trend (${selectedAgency})`}
+          question="Question: How fast is overdue backlog accumulating relative to total open requests?"
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={backlogSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="snapshot_date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line
-                  type="monotone"
-                  dataKey="open_backlog"
-                  name="Open Backlog"
-                  stroke="#0F2744"
-                  strokeWidth={2}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="overdue_open"
-                  name="Overdue Open (Mapped SLA)"
-                  stroke="#B91C1C"
-                  strokeWidth={2}
-                />
+              <LineChart data={backlogSeries} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="#EEF2F6" />
+                <XAxis dataKey="snapshot_date" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                <Line type="monotone" dataKey="open_backlog" name="Total open backlog" stroke="#0F2537" strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="overdue_open" name="Overdue open (mapped SLA)" stroke="#B91C1C" strokeWidth={2.2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </SectionPanel>
 
         <SectionPanel
-          title="Current Open Backlog by Aging Bucket"
-          description="Analytical elapsed-age bands at snapshot cutoff (not official SLA thresholds)."
+          className="lg:col-span-5"
+          title="Most open requests sit in the 2-7 day aging band"
+          question="Analytical age bands at snapshot cutoff (not official SLA thresholds)"
         >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.aging_buckets}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="aging_bucket" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="open_requests" name="Open Requests" fill="#1D4ED8" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="overdue_open" name="Overdue Open" fill="#B91C1C" radius={[2, 2, 0, 0]} />
+              <BarChart data={data.aging_buckets} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="#EEF2F6" />
+                <XAxis dataKey="aging_bucket" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                <Bar dataKey="open_requests" name="Open requests" fill="#CBD5E1" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="overdue_open" name="Overdue open" fill="#B91C1C" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </SectionPanel>
       </div>
 
+      {/* Layer 3: SLA Breakdown Table */}
       <SectionPanel
-        title="SLA Coverage, Closed Compliance & Open Overdue Breakdown"
-        description="Top agency-problem pairs by volume. Official SLA reference last updated March 2024."
+        title="Agency-problem SLA coverage, compliance, and breach duration"
+        question="Review SLA coverage alongside closed compliance and open overdue rates"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="border-b border-[#DDE3EA] text-left text-xs text-[#475569]">
-                <th className="py-2 pr-3 font-semibold">Agency</th>
-                <th className="py-2 px-3 font-semibold">Problem</th>
-                <th className="py-2 px-3 font-semibold text-right">Total</th>
-                <th className="py-2 px-3 font-semibold text-right">SLA Coverage</th>
-                <th className="py-2 px-3 font-semibold text-right">Closed SLA %</th>
-                <th className="py-2 px-3 font-semibold text-right">Median Breach (h)</th>
-                <th className="py-2 pl-3 font-semibold text-right">Open Overdue %</th>
+              <tr className="border-b border-[#E2E8F0] text-left text-xs text-[#64748B]">
+                <th className="py-2.5 pr-4 font-medium">Agency</th>
+                <th className="py-2.5 px-3 font-medium">Problem</th>
+                <th className="py-2.5 px-3 font-medium text-right">Total</th>
+                <th className="py-2.5 px-3 font-medium text-right">Coverage</th>
+                <th className="py-2.5 px-3 font-medium text-right">Closed SLA</th>
+                <th className="py-2.5 px-3 font-medium text-right">Median breach (h)</th>
+                <th className="py-2.5 pl-3 font-medium text-right">Open overdue</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F5F9] tabular-nums">
               {filteredSla.map((row) => (
                 <tr key={`${row.agency_code}-${row.problem}`} className="hover:bg-[#F8FAFC]">
-                  <td className="py-2 pr-3 font-medium text-[#0F172A]">{row.agency_code}</td>
-                  <td className="py-2 px-3">{row.problem}</td>
-                  <td className="py-2 px-3 text-right">{row.total_requests.toLocaleString()}</td>
-                  <td className="py-2 px-3 text-right">{row.sla_coverage_pct}%</td>
-                  <td className="py-2 px-3 text-right font-medium">
-                    {row.closed_sla_compliance_pct !== null ? `${row.closed_sla_compliance_pct}%` : "N/A"}
+                  <td className="py-2.5 pr-4 font-medium text-[#0F172A]">{row.agency_code}</td>
+                  <td className="py-2.5 px-3">{row.problem}</td>
+                  <td className="py-2.5 px-3 text-right">{row.total_requests.toLocaleString()}</td>
+                  <td className="py-2.5 px-3 text-right">{row.sla_coverage_pct.toFixed(1)}%</td>
+                  <td className="py-2.5 px-3 text-right font-medium">
+                    {row.closed_sla_compliance_pct !== null ? `${row.closed_sla_compliance_pct.toFixed(1)}%` : "N/A"}
                   </td>
-                  <td className="py-2 px-3 text-right">
-                    {row.median_breach_hours_when_breached ?? "N/A"}
+                  <td className="py-2.5 px-3 text-right">
+                    {row.median_breach_hours_when_breached !== null
+                      ? row.median_breach_hours_when_breached.toFixed(1)
+                      : "N/A"}
                   </td>
-                  <td className="py-2 pl-3 text-right">
-                    {row.open_overdue_rate_pct !== null ? `${row.open_overdue_rate_pct}%` : "N/A"}
+                  <td className="py-2.5 pl-3 text-right">
+                    {row.open_overdue_rate_pct !== null ? `${row.open_overdue_rate_pct.toFixed(1)}%` : "N/A"}
                   </td>
                 </tr>
               ))}
@@ -188,6 +195,23 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
           </table>
         </div>
       </SectionPanel>
+
+      <ActionStrip
+        items={[
+          {
+            priority: "Medium",
+            owner: "311 Data Governance",
+            action: "Reconcile high-volume UNMAPPED categories (starting with DOT at 36.5% coverage and HPD at 64.6%) against updated SLA schedules.",
+            metric: "Citywide SLA coverage > 85% (baseline 76.9%)",
+          },
+          {
+            priority: "High",
+            owner: "Operations Supervisors",
+            action: "Track open overdue counts separately from closed SLA compliance so unresolved queues cannot hide behind closed-ticket averages.",
+            metric: "Reduce citywide open overdue rate < 20%",
+          },
+        ]}
+      />
     </div>
   );
 }

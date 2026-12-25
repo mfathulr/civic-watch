@@ -1,10 +1,24 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --cw-bg: #f6f8fa;
+    --cw-surface: #ffffff;
+    --cw-ink-primary: #0f172a;
+    --cw-ink-secondary: #475569;
+    --cw-ink-muted: #64748b;
+    --cw-border: rgba(15, 23, 42, 0.09);
+    --cw-navy: #0f2537;
+    --cw-accent: #1d4ed8;
+    --cw-good: #047857;
+    --cw-warn: #b45309;
+    --cw-alert: #b91c1c;
+  }
+
   body {
     font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #f7f9fb;
-    color: #0f172a;
+    background-color: var(--cw-bg);
+    color: var(--cw-ink-primary);
   }
 
   .tabular-nums {

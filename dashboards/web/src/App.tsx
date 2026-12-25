@@ -16,11 +16,11 @@ import type { DashboardBundle } from "./types";
 type PageKey = "executive" | "agency" | "backlog_sla" | "geography" | "planning";
 
 const NAV_ITEMS: { key: PageKey; label: string; icon: typeof LayoutDashboard }[] = [
-  { key: "executive", label: "Executive Overview", icon: LayoutDashboard },
-  { key: "agency", label: "Agency Performance", icon: BarChart3 },
+  { key: "executive", label: "Executive overview", icon: LayoutDashboard },
+  { key: "agency", label: "Agency performance", icon: BarChart3 },
   { key: "backlog_sla", label: "Backlog & SLA", icon: ClockAlert },
-  { key: "geography", label: "Geographic Intel", icon: MapPin },
-  { key: "planning", label: "Demand & Planning", icon: Activity },
+  { key: "geography", label: "Geographic intel", icon: MapPin },
+  { key: "planning", label: "Demand & planning", icon: Activity },
 ];
 
 export function App() {
@@ -39,26 +39,31 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-[#0F2744] text-white border-b border-[#1E3A5F]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight">
-              Civic Watch: Public Service Operations Intelligence
-            </h1>
-            <p className="text-xs text-slate-300 mt-0.5">
-              NYC 311 Service Requests (erm2-nwe9) & Official SLA (cs9t-e3x8)
-            </p>
+    <div className="min-h-screen flex flex-col bg-[#F6F8FA]">
+      <header className="bg-[#0F2537] text-white border-b border-white/10">
+        <div className="max-w-[1400px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
+            <div>
+              <h1 className="text-base font-semibold tracking-tight">Civic Watch</h1>
+              <p className="text-xs text-slate-300">
+                NYC 311 public service operations intelligence
+              </p>
+            </div>
           </div>
           {bundle && (
             <div className="text-xs text-slate-300 tabular-nums text-right">
-              <div>Snapshot cutoff: {bundle.executive_kpis.snapshot_cutoff.slice(0, 16).replace("T", " ")}</div>
-              <div>{bundle.executive_kpis.total_requests.toLocaleString()} canonical requests</div>
+              <span>Snapshot cutoff {bundle.executive_kpis.snapshot_cutoff.slice(0, 10)}</span>
+              <span className="mx-2 text-slate-500">|</span>
+              <span>{bundle.executive_kpis.total_requests.toLocaleString()} requests</span>
             </div>
           )}
         </div>
 
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 border-t border-[#1E3A5F]">
+        <nav
+          aria-label="Dashboard chapters"
+          className="max-w-[1400px] mx-auto px-6 flex overflow-x-auto gap-1 border-t border-white/10"
+        >
           {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
             const active = page === key;
             return (
@@ -66,13 +71,13 @@ export function App() {
                 key={key}
                 type="button"
                 onClick={() => setPage(key)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                   active
-                    ? "border-white text-white bg-[#17365C]"
-                    : "border-transparent text-slate-300 hover:text-white hover:bg-[#143052]"
+                    ? "border-white text-white bg-white/10"
+                    : "border-transparent text-slate-300 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                 {label}
               </button>
             );
@@ -80,14 +85,15 @@ export function App() {
         </nav>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-6 py-8">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-[#B91C1C] rounded-md p-4 text-sm">
-            Failed to load curated dashboard data ({error}). Run <code>python scripts/export_dashboard_data.py</code> first.
+          <div className="bg-[#FEF2F2] border border-red-200 text-[#B91C1C] rounded-xl p-4 text-sm">
+            Unable to load curated dashboard data ({error}). Run{" "}
+            <code>python scripts/export_dashboard_data.py</code> to regenerate the JSON snapshot.
           </div>
         )}
         {!error && !bundle && (
-          <div className="text-sm text-[#475569] py-12 text-center">
+          <div className="text-sm text-[#475569] py-16 text-center">
             Loading curated operational marts...
           </div>
         )}
@@ -102,10 +108,10 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#DDE3EA] bg-white py-3 px-4 sm:px-6 text-xs text-[#64748B]">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between gap-2">
+      <footer className="border-t border-[rgba(15,23,42,0.08)] bg-white py-3.5 px-6 text-xs text-[#64748B]">
+        <div className="max-w-[1400px] mx-auto flex flex-wrap justify-between gap-2">
           <span>{bundle?.meta.disclaimer ?? "Independent analytical simulation using NYC Open Data."}</span>
-          <span>DA03 Portfolio | Local-first DuckDB + SQL + React</span>
+          <span>Civic Watch (DA03) | DuckDB + SQL + React</span>
         </div>
       </footer>
     </div>

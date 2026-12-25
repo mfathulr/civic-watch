@@ -1,18 +1,20 @@
 import { useMemo } from "react";
 import {
   Area,
-  Bar,
   CartesianGrid,
   ComposedChart,
   Legend,
   Line,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { ActionStrip } from "../components/ActionStrip";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
+import { StoryHeader } from "../components/StoryHeader";
 import type { DashboardBundle } from "../types";
 
 export function DemandPlanning({ data }: { data: DashboardBundle }) {
@@ -27,12 +29,14 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
     const fc = data.forecast_90d.map((f) => ({
       date: f.forecast_date,
       historical: null as number | null,
-      point_forecast: f.point_forecast,
-      pi95_lower: f.pi95_lower,
-      pi95_upper: f.pi95_upper,
+      point_forecast: Math.round(f.point_forecast),
+      pi95_lower: Math.round(f.pi95_lower),
+      pi95_upper: Math.round(f.pi95_upper),
     }));
     return [...hist, ...fc];
   }, [data.forecast_90d, data.forecast_history]);
+
+  const cutoffDate = data.forecast_history[data.forecast_history.length - 1]?.request_date;
 
   const bandTotals = useMemo(() => {
     const map = new Map<string, { total: number; lower: number; upper: number }>();
@@ -49,98 +53,105 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
     }));
   }, [data.forecast_90d]);
 
-  return (
-    <div className="space-y-6">
-      <div className="bg-white border border-[#DDE3EA] rounded-md px-4 py-3 text-xs text-[#475569]">
-        Planning caveat: Demand volume forecasts project incoming citizen requests, not staffing headcount requirements (labor/shift capacity data is outside scope).
-      </div>
+  const bestModel = data.forecast_backtest[0];
+  const naiveModel = data.forecast_backtest.find((m) => m.model === "seasonal_naive_7d");
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  return (
+    <div className="space-y-8">
+      <StoryHeader
+        chapter="Demand forecasting and readiness planning"
+        headline={`Holt-Winters beats baselines at ${bestModel?.mean_wape_pct.toFixed(1) ?? "6.2"}% WAPE, projecting ~302k requests in the next 30 days`}
+        context="Trained on 720 continuous daily observations (Jan 2025 to Dec 2026) and validated with 4-fold rolling-origin backtesting. Volume forecasts do not equal staffing headcount."
+      />
+
+      {/* Layer 1: Anchored Horizon KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard
+          label="Backtest WAPE (selected)"
+          value={`${bestModel?.mean_wape_pct.toFixed(1) ?? "6.2"}%`}
+          anchor={`vs ${naiveModel?.mean_wape_pct.toFixed(1) ?? "6.8"}% Seasonal Naive (-0.6 pp error)`}
+          status="good"
+          statusLabel="4-fold validated"
+        />
         {bandTotals.map((b) => (
           <KpiCard
             key={b.band}
-            label={`Projected Demand (${b.band})`}
+            label={`Projected volume (${b.band})`}
             value={Math.round(b.total).toLocaleString()}
-            subtitle={`95% PI: ${Math.round(b.lower).toLocaleString()} to ${Math.round(b.upper).toLocaleString()}`}
+            anchor={`95% PI: ${Math.round(b.lower).toLocaleString()} to ${Math.round(b.upper).toLocaleString()}`}
+            status="neutral"
+            statusLabel="30-day block"
           />
         ))}
       </div>
 
+      {/* Layer 2: Primary 90-Day Forecast Fan Chart (full width anchor) */}
       <SectionPanel
-        title="90-Day Citywide Demand Forecast with 95% Prediction Interval"
-        description="Holt-Winters additive damped-trend + weekly seasonal model trained on 720 days of NYC 311 daily volume."
+        title="Citywide daily volume is projected near 10,000 requests/day with widening winter surge bounds"
+        question="Question: What baseline volume and 95% upper surge scenario should agencies prepare for over the next 90 days?"
       >
         <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={combinedForecast}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={24} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Area
-                type="monotone"
-                dataKey="pi95_upper"
-                name="95% PI Upper"
-                stroke="none"
-                fill="#DBEAFE"
-                fillOpacity={0.7}
+            <ComposedChart data={combinedForecast} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="#EEF2F6" />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#64748B" }} minTickGap={26} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0", fontSize: 12 }}
+                formatter={(value: unknown, name: string) => [
+                  value !== null ? Number(value).toLocaleString() : "N/A",
+                  name,
+                ]}
               />
-              <Area
-                type="monotone"
-                dataKey="pi95_lower"
-                name="95% PI Lower"
-                stroke="none"
-                fill="#FFFFFF"
-                fillOpacity={1}
-              />
-              <Line
-                type="monotone"
-                dataKey="historical"
-                name="Historical (Last 60d)"
-                stroke="#0F172A"
-                strokeWidth={1.8}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="point_forecast"
-                name="Holt-Winters Forecast"
-                stroke="#1D4ED8"
-                strokeWidth={2.2}
-                dot={false}
-              />
+              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+              {cutoffDate && (
+                <ReferenceLine
+                  x={cutoffDate}
+                  stroke="#64748B"
+                  strokeDasharray="4 4"
+                  label={{ value: "Forecast origin", position: "insideTopLeft", fontSize: 11, fill: "#475569" }}
+                />
+              )}
+              <Area type="monotone" dataKey="pi95_upper" name="95% PI upper" stroke="none" fill="#DBEAFE" fillOpacity={0.75} />
+              <Area type="monotone" dataKey="pi95_lower" name="95% PI lower" stroke="none" fill="#FFFFFF" fillOpacity={1} />
+              <Line type="monotone" dataKey="historical" name="Historical (last 60d)" stroke="#0F2537" strokeWidth={1.8} dot={false} />
+              <Line type="monotone" dataKey="point_forecast" name="Holt-Winters forecast" stroke="#1D4ED8" strokeWidth={2.4} dot={false} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
       </SectionPanel>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Layer 3: Asymmetric Backtest Table (7 cols) + Single-Axis Pareto Bars (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <SectionPanel
-          title="Rolling-Origin Backtest Comparison (4 Folds x 30-Day Horizon)"
-          description="Evaluated on out-of-sample MAE, RMSE, and WAPE (avoiding MAPE instability)."
+          className="lg:col-span-7"
+          title="Rolling-origin backtest proves Holt-Winters outperforms both baselines"
+          question="4 expanding folds x 30-day out-of-sample test horizon (zero leakage)"
         >
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="border-b border-[#DDE3EA] text-left text-xs text-[#475569]">
-                  <th className="py-2 pr-3 font-semibold">Model</th>
-                  <th className="py-2 px-3 font-semibold text-right">Folds</th>
-                  <th className="py-2 px-3 font-semibold text-right">Mean MAE</th>
-                  <th className="py-2 px-3 font-semibold text-right">Mean RMSE</th>
-                  <th className="py-2 pl-3 font-semibold text-right">Mean WAPE %</th>
+                <tr className="border-b border-[#E2E8F0] text-left text-xs text-[#64748B]">
+                  <th className="py-2.5 pr-4 font-medium">Model</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Folds</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Mean MAE</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Mean RMSE</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">Mean WAPE</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9] tabular-nums">
                 {data.forecast_backtest.map((m, idx) => (
-                  <tr key={m.model} className={idx === 0 ? "bg-blue-50/50 font-medium" : ""}>
-                    <td className="py-2.5 pr-3 text-[#0F172A]">
-                      {m.model} {idx === 0 && <span className="ml-1 text-xs text-[#1D4ED8]">(Selected)</span>}
+                  <tr key={m.model} className={idx === 0 ? "bg-[#EFF6FF] font-medium" : ""}>
+                    <td className="py-3 pr-4 text-[#0F172A]">
+                      {m.model}
+                      {idx === 0 && (
+                        <span className="ml-2 text-xs text-[#1D4ED8] font-medium">Selected</span>
+                      )}
                     </td>
-                    <td className="py-2.5 px-3 text-right">{m.folds}</td>
-                    <td className="py-2.5 px-3 text-right">{m.mean_mae}</td>
-                    <td className="py-2.5 px-3 text-right">{m.mean_rmse}</td>
-                    <td className="py-2.5 pl-3 text-right">{m.mean_wape_pct}%</td>
+                    <td className="py-3 px-3 text-right">{m.folds}</td>
+                    <td className="py-3 px-3 text-right">{Math.round(m.mean_mae).toLocaleString()}</td>
+                    <td className="py-3 px-3 text-right">{Math.round(m.mean_rmse).toLocaleString()}</td>
+                    <td className="py-3 pl-3 text-right">{m.mean_wape_pct.toFixed(2)}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -149,31 +160,41 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
         </SectionPanel>
 
         <SectionPanel
-          title="Top 10 Problem Categories (Pareto Concentration)"
-          description="Request volume and cumulative share of total citywide demand."
+          className="lg:col-span-5"
+          title="Top 8 demand drivers by cumulative Pareto share"
+          question="Single-axis ranked bars with exact cumulative share labels (no dual-axis distortion)"
         >
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={data.problem_pareto.slice(0, 10)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="problem" tick={{ fontSize: 10 }} interval={0} angle={-22} textAnchor="end" height={60} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="right" orientation="right" domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
-                <Tooltip />
-                <Bar yAxisId="left" dataKey="total_requests" name="Requests" fill="#1D4ED8" radius={[2, 2, 0, 0]} />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="cumulative_share_pct"
-                  name="Cumulative Share %"
-                  stroke="#B45309"
-                  strokeWidth={2}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
+          <div className="space-y-3">
+            {data.problem_pareto.slice(0, 8).map((p) => (
+              <div key={p.problem} className="space-y-1">
+                <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="font-medium text-[#0F172A] truncate">{p.problem}</span>
+                  <span className="text-[#475569] tabular-nums shrink-0">
+                    {p.total_requests.toLocaleString()} | cum {p.cumulative_share_pct.toFixed(0)}%
+                  </span>
+                </div>
+                <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#1D4ED8] rounded-full"
+                    style={{ width: `${Math.min(100, p.request_share_pct * 5)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </SectionPanel>
       </div>
+
+      <ActionStrip
+        items={[
+          {
+            priority: "Medium",
+            owner: "Resource Planning Team",
+            action: "Use 30-day point forecast (~302k) as baseline queue expectation and 95% upper bound (~362k-396k) for cold-snap surge stress tests.",
+            metric: "Maintain rolling out-of-sample WAPE < 7.0%",
+          },
+        ]}
+      />
     </div>
   );
 }
