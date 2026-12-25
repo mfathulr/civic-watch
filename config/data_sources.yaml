@@ -14,7 +14,7 @@ sources:
       agency_name: agency_name
       complaint_type: problem
       descriptor: problem_detail
-      additional_details: additional_details
+      descriptor_2: additional_details
       borough: borough
       incident_zip: incident_zip
       latitude: latitude
