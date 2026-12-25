@@ -1,4 +1,4 @@
-"""Initialize local DA03 working directories and DuckDB analytical database."""
+"""Initialize local Civic Watch working directories and DuckDB analytical database."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def run_setup(settings: ProjectSettings | None = None) -> Path:
 
     db_manager = DuckDBManager(cfg.resolved_db_path, schemas=cfg.database.schemas)
     db_manager.initialize()
-    logger.info("DA03 local setup completed successfully.")
+    logger.info("Civic Watch local setup completed successfully.")
     return cfg.resolved_db_path
 
 

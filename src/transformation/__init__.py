@@ -1,4 +1,4 @@
-"""DA03 transformation modules."""
+"""Civic Watch transformation modules."""
 
 from src.transformation.mart_builder import build_analytical_marts
 from src.transformation.warehouse_builder import (

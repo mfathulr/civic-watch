@@ -1,4 +1,4 @@
-# Data Lineage & Snapshot Governance - DA03
+# Data Lineage & Snapshot Governance - Civic Watch
 
 ## 1. End-to-End Ingestion Lineage
 
@@ -6,7 +6,7 @@
 flowchart LR
     API1["NYC 311 SODA API (erm2-nwe9)"] -->|"Keyset Pagination (created_date, unique_key)"| RAW1["data/raw/service_requests/year=YYYY/month=MM/snapshot_<run_id>.parquet"]
     API2["NYC 311 SLA API (cs9t-e3x8)"] -->|"Full Snapshot"| RAW2["data/raw/sla/sla_snapshot_<run_id>.parquet"]
-    RAW1 -->|"SHA-256 + Row Count"| META["da03.duckdb :: raw_meta.ingestion_runs"]
+    RAW1 -->|"SHA-256 + Row Count"| META["civic_watch.duckdb :: raw_meta.ingestion_runs"]
     RAW2 -->|"SHA-256 + Row Count"| META
     RAW1 -->|"Phase 03 Deduplication (latest run_id per unique_key)"| STG["staging.stg_service_requests"]
     RAW2 -->|"Phase 03 SLA Parsing & Deduplication"| STG2["staging.stg_sla_rules"]

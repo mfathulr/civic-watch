@@ -1,5 +1,5 @@
 project:
-  code: DA03
+  code: CIVIC_WATCH
   name: Public Service Operations Intelligence
   version: "0.1.0"
   execution_strategy: local-first
@@ -12,7 +12,7 @@ paths:
   processed_dir: data/processed
   exports_dir: data/exports
   outputs_dir: outputs
-  database_path: database/da03.duckdb
+  database_path: database/civic_watch.duckdb
   sql_dir: sql
 
 database:

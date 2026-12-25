@@ -1,4 +1,4 @@
-"""DA03 statistical and advanced analytical modules."""
+"""Civic Watch statistical and advanced analytical modules."""
 
 from src.analytics.benchmarking import (
     compute_casemix_adjusted_agency_benchmark,

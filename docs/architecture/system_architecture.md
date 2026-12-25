@@ -1,8 +1,8 @@
-# System Architecture: DA03 - Public Service Operations Intelligence
+# System Architecture: Civic Watch - Public Service Operations Intelligence
 
 ## 1. Purpose
 
-This document defines the local-first analytical architecture, data flow, storage conventions, and development workflow for DA03.
+This document defines the local-first analytical architecture, data flow, storage conventions, and development workflow for Civic Watch.
 
 ## 2. Architecture Diagram
 
@@ -13,7 +13,7 @@ flowchart TD
     ING --> RAW["Immutable Raw Parquet Snapshots (data/raw/)"]
     ING --> META["Ingestion Metadata (raw_meta.ingestion_runs)"]
     RAW --> DQ["Data Quality & Reconciliation (SQL + Python Gates)"]
-    DQ --> DB["DuckDB Analytical Database (database/da03.duckdb)"]
+    DQ --> DB["DuckDB Analytical Database (database/civic_watch.duckdb)"]
     DB --> SQL["Layered SQL Transformations (sql/01_staging -> 05_marts)"]
     SQL --> MARTS["Curated Analytical Marts"]
     MARTS --> NB["Jupyter Notebooks (Step-by-Step Walkthroughs)"]
@@ -38,5 +38,5 @@ flowchart TD
 
 1. **Configuration-Driven:** Endpoints, field mappings, quality bounds, and metric definitions live in `config/*.yaml`.
 2. **Dual SQL + Notebook Analytics:** Production transformations live in `sql/`; analytical walkthroughs, statistical diagnostics, and visual explanations are mirrored in `notebooks/` (Markdown in Bahasa Indonesia, technical terms in English).
-3. **Reproducibility:** Local `data/`, `database/da03.duckdb`, and `outputs/` are excluded from Git and can be rebuilt end-to-end from raw source APIs.
+3. **Reproducibility:** Local `data/`, `database/civic_watch.duckdb`, and `outputs/` are excluded from Git and can be rebuilt end-to-end from raw source APIs.
 4. **Quality Gates:** Every phase is verified with automated Pytest checks before advancing.

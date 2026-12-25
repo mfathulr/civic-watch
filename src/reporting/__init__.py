@@ -1,4 +1,4 @@
-"""DA03 reporting and dashboard export modules."""
+"""Civic Watch reporting and dashboard export modules."""
 
 from src.reporting.dashboard_exporter import export_dashboard_bundle
 

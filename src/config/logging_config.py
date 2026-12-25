@@ -1,4 +1,4 @@
-"""Standard logging configuration for DA03 pipelines and scripts."""
+"""Standard logging configuration for Civic Watch pipelines and scripts."""
 
 from __future__ import annotations
 
@@ -16,4 +16,4 @@ def configure_logging(level: str = "INFO") -> logging.Logger:
         stream=sys.stdout,
         force=True,
     )
-    return logging.getLogger("da03")
+    return logging.getLogger("civic_watch")

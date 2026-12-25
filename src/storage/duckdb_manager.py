@@ -1,4 +1,4 @@
-"""DuckDB connection management and schema initialization for DA03."""
+"""DuckDB connection management and schema initialization for Civic Watch."""
 
 from __future__ import annotations
 

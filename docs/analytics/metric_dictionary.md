@@ -1,6 +1,6 @@
-# Metric Dictionary - DA03
+# Metric Dictionary - Civic Watch
 
-Formal KPI definitions, calculation grains, SQL sources, and known limitations for **DA03 - Public Service Operations Intelligence**.
+Formal KPI definitions, calculation grains, SQL sources, and known limitations for **Civic Watch - Public Service Operations Intelligence**.
 
 ---
 

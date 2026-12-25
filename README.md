@@ -1,4 +1,4 @@
-# Civic Watch (DA03 - Public Service Operations Intelligence)
+# Civic Watch - Public Service Operations Intelligence
 
 **Live Interactive Dashboard:** https://civic-watch.pages.dev
 

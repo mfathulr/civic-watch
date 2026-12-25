@@ -1,3 +1,3 @@
-"""DA03 - Public Service Operations Intelligence package."""
+"""Civic Watch - Public Service Operations Intelligence package."""
 
 __version__ = "0.1.0"

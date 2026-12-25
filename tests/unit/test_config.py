@@ -1,4 +1,4 @@
-"""Unit tests for DA03 configuration loading and validation."""
+"""Unit tests for Civic Watch configuration loading and validation."""
 
 from __future__ import annotations
 
@@ -28,20 +28,20 @@ def test_load_yaml_config_missing_file_raises(repo_root: Path) -> None:
 
 
 def test_project_settings_from_files(repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("DA03_DB_PATH", raising=False)
-    monkeypatch.delenv("DA03_LOG_LEVEL", raising=False)
+    monkeypatch.delenv("CIVIC_WATCH_DB_PATH", raising=False)
+    monkeypatch.delenv("CIVIC_WATCH_LOG_LEVEL", raising=False)
 
     settings = ProjectSettings.from_files(project_root=repo_root, load_env=False)
-    assert settings.project.code == "DA03"
+    assert settings.project.code == "CIVIC_WATCH"
     assert settings.log_level == "INFO"
-    assert settings.resolved_db_path == repo_root / "database" / "da03.duckdb"
+    assert settings.resolved_db_path == repo_root / "database" / "civic_watch.duckdb"
     assert "raw_meta" in settings.database.schemas
     assert "marts" in settings.database.schemas
 
 
 def test_project_settings_env_override(repo_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DA03_DB_PATH", "database/custom.duckdb")
-    monkeypatch.setenv("DA03_LOG_LEVEL", "debug")
+    monkeypatch.setenv("CIVIC_WATCH_DB_PATH", "database/custom.duckdb")
+    monkeypatch.setenv("CIVIC_WATCH_LOG_LEVEL", "debug")
 
     settings = ProjectSettings.from_files(project_root=repo_root, load_env=False)
     assert settings.resolved_db_path == repo_root / "database" / "custom.duckdb"

@@ -1,8 +1,8 @@
-# Executive Summary: DA03 - Public Service Operations Intelligence
+# Executive Summary: Civic Watch - Public Service Operations Intelligence
 
 ## 1. Project Overview
 
-**Civic Watch (DA03)** is an end-to-end public sector operations intelligence platform built on **NYC 311 Service Requests** (`erm2-nwe9`, >23.5M live records) and **Official 311 Service Level Agreements** (`cs9t-e3x8`, 3,563 rules). Designed with a local-first **DuckDB + Parquet + SQL + Python + React** architecture, the system transforms raw civic service logs into reproducible operational metrics, survival diagnostics, spatial intelligence, 90-day demand forecasts, and an interactive 5-page executive web dashboard.
+**Civic Watch** is an end-to-end public sector operations intelligence platform built on **NYC 311 Service Requests** (`erm2-nwe9`, >23.5M live records) and **Official 311 Service Level Agreements** (`cs9t-e3x8`, 3,563 rules). Designed with a local-first **DuckDB + Parquet + SQL + Python + React** architecture, the system transforms raw civic service logs into reproducible operational metrics, survival diagnostics, spatial intelligence, 90-day demand forecasts, and an interactive 5-page executive web dashboard.
 
 ## 2. Headline Operational Findings
 

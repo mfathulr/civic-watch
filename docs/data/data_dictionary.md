@@ -1,4 +1,4 @@
-# Data Dictionary - DA03 (Canonical Business Fields)
+# Data Dictionary - Civic Watch (Canonical Business Fields)
 
 Initial business field definitions established during Phase 01 Source Discovery. This dictionary expands in Phase 03 and Phase 04 as staging, dimension, and fact tables are implemented.
 

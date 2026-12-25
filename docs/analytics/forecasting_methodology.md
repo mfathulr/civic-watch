@@ -1,4 +1,4 @@
-# Forecasting Methodology - DA03
+# Forecasting Methodology - Civic Watch
 
 Documentation of the time-series forecasting framework in `src/forecasting/` and `notebooks/09_forecasting.ipynb`.
 

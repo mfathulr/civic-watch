@@ -1,4 +1,4 @@
-# Entity Relationship Diagram (ERD) - DA03 Star Schema
+# Entity Relationship Diagram (ERD) - Civic Watch Star Schema
 
 ```mermaid
 erDiagram

@@ -47,7 +47,7 @@ class PathsConfig(BaseModel):
     processed_dir: str = "data/processed"
     exports_dir: str = "data/exports"
     outputs_dir: str = "outputs"
-    database_path: str = "database/da03.duckdb"
+    database_path: str = "database/civic_watch.duckdb"
     sql_dir: str = "sql"
 
 
@@ -66,7 +66,7 @@ class DatabaseConfig(BaseModel):
 
 
 class ProjectMeta(BaseModel):
-    code: str = "DA03"
+    code: str = "CIVIC_WATCH"
     name: str = "Public Service Operations Intelligence"
     version: str = "0.1.0"
     execution_strategy: str = "local-first"
@@ -74,7 +74,7 @@ class ProjectMeta(BaseModel):
 
 
 class ProjectSettings(BaseModel):
-    """Validated runtime settings for DA03."""
+    """Validated runtime settings for Civic Watch."""
 
     project_root: Path
     project: ProjectMeta
@@ -107,7 +107,7 @@ class ProjectSettings(BaseModel):
         raw = load_yaml_config("project.yaml", config_dir=cfg_dir)
 
         paths_cfg = PathsConfig(**raw.get("paths", {}))
-        env_db_path = os.getenv("DA03_DB_PATH")
+        env_db_path = os.getenv("CIVIC_WATCH_DB_PATH")
         if env_db_path:
             paths_cfg.database_path = env_db_path
 
@@ -116,12 +116,12 @@ class ProjectSettings(BaseModel):
             project=ProjectMeta(**raw.get("project", {})),
             paths=paths_cfg,
             database=DatabaseConfig(**raw.get("database", {})),
-            log_level=os.getenv("DA03_LOG_LEVEL", "INFO").upper(),
+            log_level=os.getenv("CIVIC_WATCH_LOG_LEVEL", "INFO").upper(),
             nyc_open_data_app_token=os.getenv("NYC_OPEN_DATA_APP_TOKEN") or None,
         )
 
 
 def load_all_configs(config_dir: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Load all standard DA03 YAML configuration files."""
+    """Load all standard Civic Watch YAML configuration files."""
     names = ("project", "data_sources", "ingestion", "quality_rules", "metrics")
     return {name: load_yaml_config(name, config_dir=config_dir) for name in names}

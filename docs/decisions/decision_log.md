@@ -1,6 +1,6 @@
-# Technical Decision Log - DA03
+# Technical Decision Log - Civic Watch
 
-Record of key architectural, engineering, and analytical decisions made during the implementation of DA03.
+Record of key architectural, engineering, and analytical decisions made during the implementation of Civic Watch.
 
 | ID | Date | Decision | Rationale | Trade-offs / Limitations |
 | --- | --- | --- | --- | --- |

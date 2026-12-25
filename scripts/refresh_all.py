@@ -1,4 +1,4 @@
-"""Single-command end-to-end refresh orchestrator for Civic Watch (DA03).
+"""Single-command end-to-end refresh orchestrator for Civic Watch.
 
 Runs the full analytical pipeline from live NYC Open Data APIs to the static
 web dashboard payload:

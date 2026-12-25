@@ -1,4 +1,4 @@
-"""Shared Pytest fixtures for DA03 test suite."""
+"""Shared Pytest fixtures for Civic Watch test suite."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def repo_root() -> Path:
 @pytest.fixture
 def temp_db_path(tmp_path: Path) -> Path:
     """Return an isolated temporary DuckDB database file path."""
-    return tmp_path / "test_da03.duckdb"
+    return tmp_path / "test_civic_watch.duckdb"
 
 
 @pytest.fixture

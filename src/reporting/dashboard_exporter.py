@@ -250,7 +250,7 @@ def export_dashboard_bundle(
     bundle: dict[str, Any] = {
         "meta": {
             "exported_at_utc": datetime.now(tz=UTC).isoformat(),
-            "project": "Civic Watch (DA03 - Public Service Operations Intelligence)",
+            "project": "Civic Watch - Public Service Operations Intelligence",
             "source_datasets": ["erm2-nwe9", "cs9t-e3x8"],
             "disclaimer": "Independent analytical simulation using public NYC Open Data. Not an official NYC government performance assessment.",
         },

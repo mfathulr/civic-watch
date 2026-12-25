@@ -1,4 +1,4 @@
-"""DA03 ingestion modules."""
+"""Civic Watch ingestion modules."""
 
 from src.ingestion.pipeline import IngestionPipeline, resolve_date_window
 from src.ingestion.snapshot_store import (

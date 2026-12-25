@@ -1,4 +1,4 @@
-"""DA03 geospatial and recurrence analysis modules."""
+"""Civic Watch geospatial and recurrence analysis modules."""
 
 from src.geospatial.spatial_analysis import (
     build_hotspot_folium_map,

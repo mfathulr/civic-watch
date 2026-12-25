@@ -1,4 +1,4 @@
-# Statistical & Advanced Analytical Methodology - DA03
+# Statistical & Advanced Analytical Methodology - Civic Watch
 
 Documentation of statistical methods implemented in `src/analytics/` and demonstrated in `notebooks/08_survival_analysis.ipynb`.
 

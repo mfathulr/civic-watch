@@ -1,4 +1,4 @@
-# Source Registry & Feasibility Assessment - DA03
+# Source Registry & Feasibility Assessment - Civic Watch
 
 Last verified against live NYC Open Data Socrata SODA API: **2026-12-25 UTC**.
 

@@ -1,4 +1,4 @@
-"""DA03 quality modules."""
+"""Civic Watch quality modules."""
 
 from src.quality.checks import QualityCheckResult, run_data_quality_checks, run_staging_sql
 

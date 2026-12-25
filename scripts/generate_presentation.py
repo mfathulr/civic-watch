@@ -1,4 +1,4 @@
-"""Generate the 10-slide Civic Watch (DA03) Executive Presentation Deck (.pptx) from live data."""
+"""Generate the 10-slide Civic Watch Executive Presentation Deck (.pptx) from live data."""
 
 from __future__ import annotations
 
@@ -218,7 +218,7 @@ def _add_content_slide(
     # Footer
     tb_f = slide.shapes.add_textbox(Inches(0.6), Inches(7.05), Inches(12.1), Inches(0.3))
     p_f = tb_f.text_frame.paragraphs[0]
-    p_f.text = f"Civic Watch (DA03) | NYC Open Data Simulation (erm2-nwe9 & cs9t-e3x8) | Slide {slide_num} / {total_slides}"
+    p_f.text = f"Civic Watch | NYC Open Data Simulation (erm2-nwe9 & cs9t-e3x8) | Slide {slide_num} / {total_slides}"
     p_f.font.name = "Calibri"
     p_f.font.size = Pt(9.5)
     p_f.font.color.rgb = INK_MUTED
@@ -278,7 +278,7 @@ def build_executive_deck(bundle: dict[str, Any], fig_dir: Path, output_pptx: Pat
     tf1 = tb1.text_frame
     tf1.word_wrap = True
     p = tf1.paragraphs[0]
-    p.text = "Civic Watch (DA03)"
+    p.text = "Civic Watch"
     p.font.name = "Calibri"
     p.font.size = Pt(18)
     p.font.bold = True

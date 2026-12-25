@@ -1,6 +1,6 @@
-# Analytical Data Model - DA03
+# Analytical Data Model - Civic Watch
 
-Dimensional star schema built in **DuckDB** (`database/da03.duckdb`) from validated Phase 03 staging tables.
+Dimensional star schema built in **DuckDB** (`database/civic_watch.duckdb`) from validated Phase 03 staging tables.
 
 ## 1. Dimensions (`dimensions.*`)
 

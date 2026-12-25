@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "civic-watch"
 version = "0.1.0"
-description = "Civic Watch (DA03) - Public Service Operations Intelligence (NYC 311 Operational Analytics)"
+description = "Civic Watch - Public Service Operations Intelligence (NYC 311 Operational Analytics)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -1,4 +1,4 @@
-"""Staging execution and automated data quality checks for DA03."""
+"""Staging execution and automated data quality checks for Civic Watch."""
 
 from __future__ import annotations
 

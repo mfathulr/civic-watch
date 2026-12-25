@@ -1,4 +1,4 @@
-"""DA03 workload forecasting and backtesting modules."""
+"""Civic Watch workload forecasting and backtesting modules."""
 
 from src.forecasting.models import (
     MODEL_REGISTRY,
