@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ActionStrip } from "../components/ActionStrip";
+import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
@@ -29,6 +29,22 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
   const headline = hpd
     ? `${topAgency.agency_code} and HPD absorb ${(topAgency.workload_share_pct + hpd.workload_share_pct).toFixed(0)}% of demand, while HPD drives most overdue backlog`
     : `${kpi.total_requests.toLocaleString()} requests processed with ${kpi.cohort_closure_rate_pct.toFixed(1)}% cohort closure`;
+
+  const exceptionFlags: WatchlistFlag[] = data.agency_performance
+    .filter(
+      (a) =>
+        (a.prioritization_index_0_100 ?? 0) >= 55 ||
+        (a.closed_sla_compliance_pct !== null && a.closed_sla_compliance_pct < 60) ||
+        (a.open_overdue_rate_pct !== null && a.open_overdue_rate_pct >= 25 && a.overdue_open_requests >= 50)
+    )
+    .slice(0, 6)
+    .map((a) => ({
+      entity: `${a.agency_code} (${a.agency_group})`,
+      severity: (a.prioritization_index_0_100 ?? 0) >= 55 ? "Critical" : "Watch",
+      metricLabel: "Closed SLA / Overdue queue",
+      observed: `${a.closed_sla_compliance_pct !== null ? `${a.closed_sla_compliance_pct.toFixed(1)}%` : "N/A"} SLA | ${a.overdue_open_requests.toLocaleString()} overdue open`,
+      threshold: ">= 60% SLA, pressure < 55",
+    }));
 
   return (
     <div className="space-y-8">
@@ -200,21 +216,10 @@ export function ExecutiveOverview({ data }: { data: DashboardBundle }) {
         </div>
       </SectionPanel>
 
-      <ActionStrip
-        items={[
-          {
-            priority: "High",
-            owner: "HPD Operations",
-            action: "Triage winter Heat/Hot Water and Unsanitary Condition queues in top recurring ZIPs to reduce overdue open backlog.",
-            metric: "Overdue open < 1,500 (baseline 2,191)",
-          },
-          {
-            priority: "High",
-            owner: "City Operations",
-            action: "Report Kaplan-Meier right-censored medians alongside closed-only medians in monthly executive reviews.",
-            metric: "100% dual closed + open reporting",
-          },
-        ]}
+      <ExceptionWatchlist
+        title="Automated operational watchlist"
+        subtitle="Dynamically flagged agencies breaching citywide SLA (< 60%), overdue (>= 25%), or pressure (>= 55) thresholds"
+        flags={exceptionFlags}
       />
     </div>
   );

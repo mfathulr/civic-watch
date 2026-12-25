@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ActionStrip } from "../components/ActionStrip";
+import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
@@ -53,6 +53,32 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
   const mappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "MAPPED");
   const unmappedItem = data.sla_coverage_breakdown.find((x) => x.sla_mapping_status === "UNMAPPED");
   const kpi = data.executive_kpis;
+
+  const slaWatchFlags: WatchlistFlag[] = useMemo(
+    () =>
+      filteredSla
+        .filter(
+          (row) =>
+            (row.closed_sla_compliance_pct !== null && row.closed_sla_compliance_pct < 60 && row.eligible_closed_requests >= 100) ||
+            (row.sla_coverage_pct < 50 && row.total_requests >= 500)
+        )
+        .slice(0, 6)
+        .map((row) => ({
+          entity: `${row.agency_code} | ${row.problem}`,
+          severity:
+            row.closed_sla_compliance_pct !== null && row.closed_sla_compliance_pct < 50
+              ? "Critical"
+              : "Watch",
+          metricLabel:
+            row.sla_coverage_pct < 50 ? "Low official SLA coverage" : "Low closed SLA compliance",
+          observed:
+            row.sla_coverage_pct < 50
+              ? `${row.sla_coverage_pct.toFixed(1)}% coverage (${row.total_requests.toLocaleString()} req)`
+              : `${row.closed_sla_compliance_pct?.toFixed(1)}% closed SLA (breach median ${row.median_breach_hours_when_breached?.toFixed(1) ?? "N/A"}h)`,
+          threshold: ">= 50% coverage, >= 60% SLA",
+        })),
+    [filteredSla]
+  );
 
   return (
     <div className="space-y-8">
@@ -196,21 +222,10 @@ export function BacklogSla({ data }: { data: DashboardBundle }) {
         </div>
       </SectionPanel>
 
-      <ActionStrip
-        items={[
-          {
-            priority: "Medium",
-            owner: "311 Data Governance",
-            action: "Reconcile high-volume UNMAPPED categories (starting with DOT at 36.5% coverage and HPD at 64.6%) against updated SLA schedules.",
-            metric: "Citywide SLA coverage > 85% (baseline 76.9%)",
-          },
-          {
-            priority: "High",
-            owner: "Operations Supervisors",
-            action: "Track open overdue counts separately from closed SLA compliance so unresolved queues cannot hide behind closed-ticket averages.",
-            metric: "Reduce citywide open overdue rate < 20%",
-          },
-        ]}
+      <ExceptionWatchlist
+        title={`SLA & coverage exception watchlist (${selectedAgency})`}
+        subtitle="Auto-flagged high-volume agency-problem queues below 60% closed SLA compliance or 50% SLA coverage"
+        flags={slaWatchFlags}
       />
     </div>
   );

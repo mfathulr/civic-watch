@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ActionStrip } from "../components/ActionStrip";
+import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
@@ -59,6 +59,20 @@ export function AgencyPerformance({ data }: { data: DashboardBundle }) {
   const hpdKm = data.survival_summaries.find((s) => s.agency_code === "HPD");
   const dotKm = data.survival_summaries.find((s) => s.agency_code === "DOT");
   const hpdAgency = data.agency_performance.find((a) => a.agency_code === "HPD");
+
+  const agencyWatchFlags: WatchlistFlag[] = useMemo(
+    () =>
+      filteredAgencies
+        .filter((a) => (a.oe_ratio ?? 0) > 1.2 || (a.prioritization_index_0_100 ?? 0) >= 55)
+        .map((a) => ({
+          entity: a.agency_code,
+          severity: (a.oe_ratio ?? 0) >= 1.5 || (a.prioritization_index_0_100 ?? 0) >= 55 ? "Critical" : "Watch",
+          metricLabel: "Case-mix O/E ratio",
+          observed: `${a.oe_ratio?.toFixed(2) ?? "N/A"}x (median ${a.median_resolution_hours?.toFixed(1) ?? "N/A"}h vs expected ${a.expected_casemix_hours?.toFixed(1) ?? "N/A"}h)`,
+          threshold: "<= 1.20x O/E",
+        })),
+    [filteredAgencies]
+  );
 
   return (
     <div className="space-y-8">
@@ -238,21 +252,10 @@ export function AgencyPerformance({ data }: { data: DashboardBundle }) {
         </div>
       </SectionPanel>
 
-      <ActionStrip
-        items={[
-          {
-            priority: "High",
-            owner: "HPD & DOT Supervisors",
-            action: "Audit handoff delays on cases remaining open past 72 hours where survival curves flatten.",
-            metric: "Reduce HPD S(72h) from 71.7% toward < 60%",
-          },
-          {
-            priority: "Medium",
-            owner: "Analytics Team",
-            action: "Maintain case-mix O/E adjustment on quarterly agency scorecards to avoid penalizing complex workflows.",
-            metric: "100% agency reports stratified by problem_group",
-          },
-        ]}
+      <ExceptionWatchlist
+        title={`Case-mix exception watchlist (${selectedGroup})`}
+        subtitle="Auto-flagged agencies in the selected group with O/E ratio > 1.20x or pressure index >= 55"
+        flags={agencyWatchFlags}
       />
     </div>
   );

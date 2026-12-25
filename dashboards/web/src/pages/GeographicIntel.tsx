@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ActionStrip } from "../components/ActionStrip";
+import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
@@ -54,6 +54,21 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
     (z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution"
   ).length;
   const cityMedian = data.executive_kpis.median_resolution_hours;
+
+  const geoWatchFlags: WatchlistFlag[] = useMemo(
+    () =>
+      filteredHotspots
+        .filter((z) => z.hotspot_quadrant === "Critical: High Demand + Slow Resolution")
+        .slice(0, 6)
+        .map((z) => ({
+          entity: `ZIP ${z.incident_zip} (${z.borough})`,
+          severity: "Critical",
+          metricLabel: `Dominant: ${z.dominant_problem}`,
+          observed: `${z.total_requests.toLocaleString()} req | ${z.median_resolution_hours.toFixed(1)}h median`,
+          threshold: "Demand z < 0.5 or Resolution z < 0.5",
+        })),
+    [filteredHotspots]
+  );
 
   return (
     <div className="space-y-8">
@@ -224,21 +239,10 @@ export function GeographicIntel({ data }: { data: DashboardBundle }) {
         </div>
       </SectionPanel>
 
-      <ActionStrip
-        items={[
-          {
-            priority: "High",
-            owner: "Bronx Field Ops (HPD)",
-            action: "Focus proactive heating inspections on recurring Heat/Hot Water ZIPs 10458 and 10468 (~40 requests/day each).",
-            metric: "Lower Bronx median resolution toward < 15h",
-          },
-          {
-            priority: "Medium",
-            owner: "Geographic Planning",
-            action: "Pilot corridor-level parking and traffic interventions in Manhattan 10002 and Queens 11101.",
-            metric: "Track requests/active day in pilot vs non-pilot ZIPs",
-          },
-        ]}
+      <ExceptionWatchlist
+        title={`Dual-risk ZIP hotspot watchlist (${selectedBorough})`}
+        subtitle="Auto-flagged ZIP codes in the Critical quadrant (both Demand Z-Score >= 0.5 and Resolution Z-Score >= 0.5)"
+        flags={geoWatchFlags}
       />
     </div>
   );

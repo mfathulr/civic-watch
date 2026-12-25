@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ActionStrip } from "../components/ActionStrip";
+import { ExceptionWatchlist, type WatchlistFlag } from "../components/ExceptionWatchlist";
 import { KpiCard } from "../components/KpiCard";
 import { SectionPanel } from "../components/SectionPanel";
 import { StoryHeader } from "../components/StoryHeader";
@@ -55,6 +55,33 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
 
   const bestModel = data.forecast_backtest[0];
   const naiveModel = data.forecast_backtest.find((m) => m.model === "seasonal_naive_7d");
+
+  const forecastWatchFlags: WatchlistFlag[] = useMemo(() => {
+    const flags: WatchlistFlag[] = [];
+    if (bestModel && bestModel.mean_wape_pct > 7.0) {
+      flags.push({
+        entity: bestModel.model,
+        severity: "Watch",
+        metricLabel: "Backtest WAPE drift",
+        observed: `${bestModel.mean_wape_pct.toFixed(2)}% WAPE`,
+        threshold: "<= 7.0% WAPE",
+      });
+    }
+    const peakDay = data.forecast_90d.reduce(
+      (max, cur) => (cur.pi95_upper > max.pi95_upper ? cur : max),
+      data.forecast_90d[0]
+    );
+    if (peakDay) {
+      flags.push({
+        entity: `Peak 95% upper bound (${peakDay.forecast_date})`,
+        severity: "Watch",
+        metricLabel: "90-day stress-test ceiling",
+        observed: `${Math.round(peakDay.pi95_upper).toLocaleString()} req/day (point ${Math.round(peakDay.point_forecast).toLocaleString()})`,
+        threshold: "Upper 95% PI monitoring band",
+      });
+    }
+    return flags;
+  }, [bestModel, data.forecast_90d]);
 
   return (
     <div className="space-y-8">
@@ -185,15 +212,10 @@ export function DemandPlanning({ data }: { data: DashboardBundle }) {
         </SectionPanel>
       </div>
 
-      <ActionStrip
-        items={[
-          {
-            priority: "Medium",
-            owner: "Resource Planning Team",
-            action: "Use 30-day point forecast (~302k) as baseline queue expectation and 95% upper bound (~362k-396k) for cold-snap surge stress tests.",
-            metric: "Maintain rolling out-of-sample WAPE < 7.0%",
-          },
-        ]}
+      <ExceptionWatchlist
+        title="Forecast model and surge-band monitor"
+        subtitle="Automatically flags WAPE drift (> 7.0%) and highlights peak 95% prediction interval ceiling across the 90-day horizon"
+        flags={forecastWatchFlags}
       />
     </div>
   );
