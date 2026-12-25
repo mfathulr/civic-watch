@@ -75,3 +75,4 @@ Thumbs.db
 # Web dashboard build & dependencies
 node_modules/
 dashboards/web/dist/
+*.tsbuildinfo

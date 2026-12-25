@@ -2,6 +2,13 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [1.0.0] - Phase 10 & 11: Business Recommendations & Portfolio Release
+
+### Added
+- Structured evidence-based operational recommendations (`reports/business_recommendations.md`) and executive briefing (`reports/executive_summary.md`).
+- Final portfolio-ready `README.md` with complete end-to-end reproduction guide, notebook index, and web dashboard launch instructions.
+- Added `*.tsbuildinfo` to `.gitignore` and completed full end-to-end verification across Python tests, Ruff lint, TypeScript/Vite build, and em-dash hygiene.
+
 ## [0.10.0] - Phase 09: Executive Operations Web Dashboard
 
 ### Added
