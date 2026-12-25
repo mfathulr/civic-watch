@@ -1,4 +1,5 @@
--- Purpose: Deduplicate raw NYC 311 Parquet snapshots across overlapping runs, standardize columns, and flag data quality anomalies.
+-- Purpose: Deduplicate raw NYC 311 Parquet snapshots across overlapping runs, standardize columns,
+--          collapse case/whitespace variants (DEC-014), and flag data quality anomalies.
 -- Source: data/raw/service_requests/year=*/month=*/snapshot_*.parquet
 -- Target: staging.stg_service_requests
 -- Grain: One row per unique service request (request_id) from the latest ingested snapshot.
@@ -9,12 +10,12 @@ WITH raw_union AS (
         TRIM(CAST(unique_key AS VARCHAR)) AS request_id,
         TRY_CAST(created_date AS TIMESTAMP) AS created_timestamp,
         TRY_CAST(closed_date AS TIMESTAMP) AS closed_timestamp,
-        NULLIF(TRIM(CAST(status AS VARCHAR)), '') AS request_status,
-        UPPER(NULLIF(TRIM(CAST(agency AS VARCHAR)), '')) AS agency_code,
-        NULLIF(TRIM(CAST(agency_name AS VARCHAR)), '') AS agency_name,
-        NULLIF(TRIM(CAST(complaint_type AS VARCHAR)), '') AS problem,
-        NULLIF(TRIM(CAST(descriptor AS VARCHAR)), '') AS problem_detail,
-        NULLIF(TRIM(CAST(descriptor_2 AS VARCHAR)), '') AS additional_details,
+        NULLIF(REGEXP_REPLACE(TRIM(CAST(status AS VARCHAR)), '\s+', ' ', 'g'), '') AS request_status,
+        UPPER(NULLIF(REGEXP_REPLACE(TRIM(CAST(agency AS VARCHAR)), '\s+', ' ', 'g'), '')) AS agency_code,
+        NULLIF(REGEXP_REPLACE(TRIM(CAST(agency_name AS VARCHAR)), '\s+', ' ', 'g'), '') AS agency_name,
+        NULLIF(REGEXP_REPLACE(TRIM(CAST(complaint_type AS VARCHAR)), '\s+', ' ', 'g'), '') AS problem_clean,
+        NULLIF(REGEXP_REPLACE(TRIM(CAST(descriptor AS VARCHAR)), '\s+', ' ', 'g'), '') AS problem_detail_clean,
+        NULLIF(REGEXP_REPLACE(TRIM(CAST(descriptor_2 AS VARCHAR)), '\s+', ' ', 'g'), '') AS additional_details_clean,
         CASE
             WHEN UPPER(TRIM(COALESCE(CAST(borough AS VARCHAR), ''))) IN (
                 'BRONX', 'BROOKLYN', 'MANHATTAN', 'QUEENS', 'STATEN ISLAND'
@@ -45,9 +46,9 @@ ranked AS (
         request_status,
         agency_code,
         agency_name,
-        problem,
-        problem_detail,
-        additional_details,
+        problem_clean,
+        problem_detail_clean,
+        additional_details_clean,
         borough,
         incident_zip,
         latitude,
@@ -62,61 +63,143 @@ ranked AS (
             ORDER BY snapshot_run_ts DESC, source_snapshot_file DESC
         ) AS rn
     FROM raw_union
+),
+deduped AS (
+    SELECT
+        request_id,
+        created_timestamp,
+        closed_timestamp,
+        request_status,
+        agency_code,
+        agency_name,
+        COALESCE(problem_clean, 'Unspecified') AS problem_clean,
+        problem_detail_clean,
+        additional_details_clean,
+        borough,
+        incident_zip,
+        latitude,
+        longitude,
+        location_raw,
+        council_district,
+        police_precinct,
+        source_snapshot_file,
+        snapshot_run_ts
+    FROM ranked
+    WHERE rn = 1
+),
+-- Canonicalize case variants deterministically: prefer mixed-case label over ALL-CAPS when both exist
+canonical_problem AS (
+    SELECT
+        UPPER(problem_clean) AS norm_key,
+        FIRST(
+            problem_clean
+            ORDER BY
+                CASE WHEN problem_clean <> UPPER(problem_clean) THEN 0 ELSE 1 END ASC,
+                cnt DESC,
+                problem_clean ASC
+        ) AS canonical_val
+    FROM (
+        SELECT problem_clean, COUNT(*) AS cnt
+        FROM deduped
+        GROUP BY 1
+    ) sub
+    GROUP BY 1
+),
+canonical_problem_detail AS (
+    SELECT
+        UPPER(problem_detail_clean) AS norm_key,
+        FIRST(
+            problem_detail_clean
+            ORDER BY
+                CASE WHEN problem_detail_clean <> UPPER(problem_detail_clean) THEN 0 ELSE 1 END ASC,
+                cnt DESC,
+                problem_detail_clean ASC
+        ) AS canonical_val
+    FROM (
+        SELECT problem_detail_clean, COUNT(*) AS cnt
+        FROM deduped
+        WHERE problem_detail_clean IS NOT NULL
+        GROUP BY 1
+    ) sub
+    GROUP BY 1
+),
+canonical_additional_details AS (
+    SELECT
+        UPPER(additional_details_clean) AS norm_key,
+        FIRST(
+            additional_details_clean
+            ORDER BY
+                CASE WHEN additional_details_clean <> UPPER(additional_details_clean) THEN 0 ELSE 1 END ASC,
+                cnt DESC,
+                additional_details_clean ASC
+        ) AS canonical_val
+    FROM (
+        SELECT additional_details_clean, COUNT(*) AS cnt
+        FROM deduped
+        WHERE additional_details_clean IS NOT NULL
+        GROUP BY 1
+    ) sub
+    GROUP BY 1
 )
 SELECT
-    request_id,
-    created_timestamp,
-    closed_timestamp,
-    COALESCE(request_status, 'Unknown') AS request_status,
-    COALESCE(agency_code, 'UNKNOWN') AS agency_code,
-    COALESCE(agency_name, 'Unknown Agency') AS agency_name,
-    COALESCE(problem, 'Unspecified') AS problem,
-    problem_detail,
-    additional_details,
-    borough,
-    incident_zip,
-    latitude,
-    longitude,
-    location_raw,
-    council_district,
-    police_precinct,
-    UPPER(TRIM(COALESCE(agency_name, ''))) AS agency_name_norm,
-    UPPER(TRIM(COALESCE(problem, ''))) AS problem_norm,
-    UPPER(TRIM(COALESCE(problem_detail, ''))) AS problem_detail_norm,
-    UPPER(TRIM(COALESCE(additional_details, ''))) AS additional_details_norm,
+    d.request_id,
+    d.created_timestamp,
+    d.closed_timestamp,
+    COALESCE(d.request_status, 'Unknown') AS request_status,
+    COALESCE(d.agency_code, 'UNKNOWN') AS agency_code,
+    COALESCE(d.agency_name, 'Unknown Agency') AS agency_name,
+    cp.canonical_val AS problem,
+    cpd.canonical_val AS problem_detail,
+    cad.canonical_val AS additional_details,
+    d.borough,
+    d.incident_zip,
+    d.latitude,
+    d.longitude,
+    d.location_raw,
+    d.council_district,
+    d.police_precinct,
+    UPPER(TRIM(COALESCE(d.agency_name, ''))) AS agency_name_norm,
+    UPPER(TRIM(COALESCE(cp.canonical_val, ''))) AS problem_norm,
+    UPPER(TRIM(COALESCE(cpd.canonical_val, ''))) AS problem_detail_norm,
+    UPPER(TRIM(COALESCE(cad.canonical_val, ''))) AS additional_details_norm,
     CASE
-        WHEN closed_timestamp IS NOT NULL AND created_timestamp IS NOT NULL
-             AND closed_timestamp >= created_timestamp
-        THEN DATEDIFF('second', created_timestamp, closed_timestamp) / 3600.0
+        WHEN d.closed_timestamp IS NOT NULL AND d.created_timestamp IS NOT NULL
+             AND d.closed_timestamp >= d.created_timestamp
+        THEN DATEDIFF('second', d.created_timestamp, d.closed_timestamp) / 3600.0
         ELSE NULL
     END AS resolution_hours,
-    (closed_timestamp IS NOT NULL) AS is_closed,
-    (closed_timestamp IS NULL) AS is_open,
+    (d.closed_timestamp IS NOT NULL) AS is_closed,
+    (d.closed_timestamp IS NULL) AS is_open,
     (
-        created_timestamp IS NOT NULL
-        AND created_timestamp >= TIMESTAMP '2020-01-01 00:00:00'
-        AND (closed_timestamp IS NULL OR closed_timestamp >= created_timestamp)
+        d.created_timestamp IS NOT NULL
+        AND d.created_timestamp >= TIMESTAMP '2020-01-01 00:00:00'
+        AND (d.closed_timestamp IS NULL OR d.closed_timestamp >= d.created_timestamp)
     ) AS has_valid_timestamps,
     (
-        closed_timestamp IS NOT NULL
-        AND created_timestamp IS NOT NULL
-        AND closed_timestamp < created_timestamp
+        d.closed_timestamp IS NOT NULL
+        AND d.created_timestamp IS NOT NULL
+        AND d.closed_timestamp < d.created_timestamp
     ) AS has_negative_duration,
     (
-        (UPPER(COALESCE(request_status, '')) = 'CLOSED' AND closed_timestamp IS NULL)
-        OR (UPPER(COALESCE(request_status, '')) <> 'CLOSED' AND closed_timestamp IS NOT NULL)
+        (UPPER(COALESCE(d.request_status, '')) = 'CLOSED' AND d.closed_timestamp IS NULL)
+        OR (UPPER(COALESCE(d.request_status, '')) <> 'CLOSED' AND d.closed_timestamp IS NOT NULL)
     ) AS has_status_closed_mismatch,
     (
-        latitude IS NOT NULL
-        AND longitude IS NOT NULL
-        AND latitude BETWEEN 40.4774 AND 40.9176
-        AND longitude BETWEEN -74.2591 AND -73.7004
+        d.latitude IS NOT NULL
+        AND d.longitude IS NOT NULL
+        AND d.latitude BETWEEN 40.4774 AND 40.9176
+        AND d.longitude BETWEEN -74.2591 AND -73.7004
     ) AS has_valid_coordinates,
     (
-        incident_zip IS NOT NULL
-        AND REGEXP_MATCHES(incident_zip, '^[0-9]{5}$')
+        d.incident_zip IS NOT NULL
+        AND REGEXP_MATCHES(d.incident_zip, '^[0-9]{5}$')
     ) AS has_valid_zip,
-    source_snapshot_file,
-    snapshot_run_ts
-FROM ranked
-WHERE rn = 1;
+    d.source_snapshot_file,
+    d.snapshot_run_ts
+FROM deduped d
+LEFT JOIN canonical_problem cp
+    ON UPPER(d.problem_clean) = cp.norm_key
+LEFT JOIN canonical_problem_detail cpd
+    ON UPPER(d.problem_detail_clean) = cpd.norm_key
+LEFT JOIN canonical_additional_details cad
+    ON UPPER(d.additional_details_clean) = cad.norm_key;

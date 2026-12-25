@@ -254,6 +254,43 @@ def run_data_quality_checks(
             )
         )
 
+        case_variant_cols = (
+            "problem",
+            "problem_detail",
+            "additional_details",
+            "agency_code",
+            "agency_name",
+            "request_status",
+            "borough",
+        )
+        variant_counts: dict[str, int] = {}
+        for col_name in case_variant_cols:
+            v_cnt = int(
+                conn.execute(
+                    f"""
+                    SELECT COUNT(*) FROM (
+                        SELECT UPPER(REGEXP_REPLACE(TRIM({col_name}), '\\s+', ' ', 'g')) AS norm_v
+                        FROM staging.stg_service_requests
+                        WHERE {col_name} IS NOT NULL
+                        GROUP BY 1
+                        HAVING COUNT(DISTINCT {col_name}) > 1
+                    ) t
+                    """
+                ).fetchone()[0]
+            )
+            if v_cnt > 0:
+                variant_counts[col_name] = v_cnt
+        total_variants = sum(variant_counts.values())
+        checks.append(
+            QualityCheckResult(
+                check_name="categorical_case_consistency",
+                status="PASS" if total_variants == 0 else "FAIL",
+                metric_value=float(total_variants),
+                threshold_desc="0 case/whitespace variant duplicates across standardized categorical columns",
+                details=f"variant_groups={total_variants} ({variant_counts if variant_counts else 'clean'})",
+            )
+        )
+
         sla_breakdown = conn.execute(
             """
             SELECT

@@ -318,7 +318,7 @@ def build_executive_deck(bundle: dict[str, Any], fig_dir: Path, output_pptx: Pat
         2,
     )
     cards_s2 = [
-        ("Demand concentration", ["Top 5 problem categories generate 45.1% of all requests.", "NYPD (38.9%) and HPD (31.8%) absorb 70.7% of total citywide volume."], COBALT),
+        ("Demand concentration", ["Top 5 problem categories generate 48.6% of all requests.", "NYPD (38.9%) and HPD (31.8%) absorb 70.7% of total citywide volume."], COBALT),
         ("Censoring bias exposed", ["Naive closed-only medians understate DOT by +96% (27.8h vs 54.4h KM).", "HPD true KM median is 108.5h vs 89.7h naive (+21% bias)."], CRIMSON),
         ("Geographic strain", ["Brooklyn leads volume (30.6%, 5.0h median).", "Bronx has longest median (22.6h), lowest closed SLA (73.6%), highest overdue (30.7%)."], AMBER),
         ("90-day demand outlook", ["Holt-Winters achieves 6.18% WAPE on 720 historical days.", "Projects ~300k requests per 30-day block (95% upper surge bound 362k-396k)."], FOREST),
@@ -352,14 +352,14 @@ def build_executive_deck(bundle: dict[str, Any], fig_dir: Path, output_pptx: Pat
     s4 = _add_content_slide(
         prs,
         "Situation: demand intelligence",
-        "Five problem categories generate 45.1% of incoming 311 service workload",
+        "Five problem categories generate 48.6% of incoming 311 service workload",
         4,
     )
     s4.shapes.add_picture(str(charts["pareto"]), Inches(0.6), Inches(1.55), width=Inches(7.6))
     _add_card(
         s4, 8.45, 1.55, 4.25, 4.9, "Operational takeaways",
         [
-            "Illegal Parking (16.1%), Heat/Hot Water (11.7%), and Noise - Residential (9.2%) dominate volume.",
+            "Illegal Parking (16.1%), Heat/Hot Water (14.6%), and Noise - Residential (9.2%) dominate volume.",
             "Volume alone does not equal backlog risk: Illegal Parking closes in 1.4h median, while Heat/Hot Water takes 83.0h and Unsanitary Condition takes 210.9h.",
             "Targeted workflow improvements in just 5 categories yield disproportionate operational leverage.",
         ],

@@ -98,6 +98,24 @@ def _write_synthetic_raw_snapshots(tmp_path: Path) -> tuple[str, str]:
                 "council_district": "3",
                 "police_precinct": "Precinct 14",
             },
+            {
+                "unique_key": "104",
+                "created_date": "2026-12-03T11:00:00.000",
+                "closed_date": "2026-12-03T15:00:00.000",
+                "status": "Closed",
+                "agency": "HPD",
+                "agency_name": "Department of Housing Preservation and Development",
+                "complaint_type": "Heat/Hot Water",
+                "descriptor": "Entire Building",
+                "descriptor_2": "No Heat",
+                "borough": "BRONX",
+                "incident_zip": "10451",
+                "latitude": 40.820,
+                "longitude": -73.925,
+                "location": None,
+                "council_district": "16",
+                "police_precinct": "Precinct 44",
+            },
         ]
     )
     snap_new.to_parquet(sr_dir / "snapshot_sr_incremental_20261204T000000Z_bbb222.parquet", index=False)
@@ -150,9 +168,9 @@ def test_staging_deduplication_sla_mapping_and_quality_checks(
         sla_parquet_glob=sla_glob,
         export_staging_dir=tmp_path / "staging_export",
     )
-    assert counts["stg_service_requests"] == 3
+    assert counts["stg_service_requests"] == 4
     assert counts["stg_sla_rules"] == 2
-    assert counts["stg_service_requests_enriched"] == 3
+    assert counts["stg_service_requests_enriched"] == 4
 
     with db_manager.connect(read_only=True) as conn:
         rows = conn.execute(
@@ -165,7 +183,9 @@ def test_staging_deduplication_sla_mapping_and_quality_checks(
                 borough,
                 sla_mapping_status,
                 official_sla_hours,
-                sla_met
+                sla_met,
+                problem,
+                problem_detail
             FROM staging.stg_service_requests_enriched
             ORDER BY request_id
             """
@@ -180,12 +200,16 @@ def test_staging_deduplication_sla_mapping_and_quality_checks(
     assert rows[0][6] == 8.0
     assert rows[0][7] is True
 
-    # 102: negative duration flagged and resolution_hours=NULL; SLA NOT_MANAGED
+    # 102 & 104: HEAT/HOT WATER and Heat/Hot Water collapsed to canonical "Heat/Hot Water"
     assert rows[1][0] == "102"
     assert rows[1][2] is None
     assert rows[1][3] is True
     assert rows[1][5] == "NOT_MANAGED"
     assert rows[1][7] is None
+    assert rows[1][8] == "Heat/Hot Water"
+    assert rows[1][9] == "Entire Building"
+    assert rows[3][8] == "Heat/Hot Water"
+    assert rows[3][9] == "Entire Building"
 
     # 103: invalid borough normalized to UNSPECIFIED; SLA UNMAPPED
     assert rows[2][0] == "103"
