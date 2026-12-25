@@ -2,6 +2,14 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.4.0] - Phase 03: Data Quality & Standardization
+
+### Added
+- Layered SQL staging scripts (`sql/01_staging/01_stg_service_requests.sql`, `02_stg_sla_rules.sql`, `03_stg_service_requests_sla_mapped.sql`) for overlap deduplication, standardization, SLA text parsing, and 1:1 hierarchical SLA mapping.
+- Automated Data Quality Engine (`src/da03/quality/checks.py`, `scripts/run_quality_checks.py`) running 10 core quality assertions and persisting results to `validation.data_quality_checks`.
+- Automated data quality test suite (`tests/data_quality/test_staging_quality.py`).
+- Data quality documentation (`docs/data/data_quality.md`) and `DEC-009`.
+
 ## [0.3.0] - Phase 02: Data Ingestion Engineering
 
 ### Added
