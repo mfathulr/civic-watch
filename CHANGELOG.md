@@ -2,6 +2,13 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.10.0] - Phase 09: Executive Operations Web Dashboard
+
+### Added
+- Curated DuckDB-to-JSON/CSV dashboard exporter (`src/da03/reporting/dashboard_exporter.py`, `scripts/export_dashboard_data.py`) and unit test (`tests/unit/test_dashboard_exporter.py`).
+- Static 5-page React + Vite + Tailwind + Recharts web application (`dashboards/web/`) covering Executive Overview, Agency Performance (Case-Mix O/E + Kaplan-Meier), Backlog & SLA, Geographic Intel (ZIP Hotspots + Recurrence), and Demand & Planning (90-day Forecast + Backtest).
+- Dashboard documentation (`dashboards/README.md`) and `DEC-013` recording the pivot from Power BI to a static web application.
+
 ## [0.9.0] - Phase 08: Workload Forecasting
 
 ### Added
