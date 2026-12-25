@@ -1,0 +1,73 @@
+# Secrets & sensitive files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials.*
+
+# AI coding assistant, skills & internal planning docs
+.claude/
+.cursor/
+.gemini/
+.agent/
+.agents/
+.windsurf/
+.copilot/
+skills/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PROJECT_BRIEF.md
+PROJECT_ROADMAP.md
+
+# Unnecessary internal/audit/scratch docs
+*_audit.md
+*audit*.md
+docs/audit/
+audit/
+scratch/
+tmp/
+
+# Local data & analytical databases
+data/raw/
+data/staging/
+data/processed/
+data/exports/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.sqlite
+*.db
+
+# Generated outputs & logs
+outputs/
+*.log
+logs/
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
