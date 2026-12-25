@@ -2,6 +2,15 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.7.0] - Phase 06: Exploratory & Statistical Analysis
+
+### Added
+- Right-censored statistical cohort SQL extract (`sql/06_analytics/01_statistical_cohort_extract.sql`).
+- Kaplan-Meier survival estimator with Greenwood 95% CIs and Mantel-Haenszel Log-Rank test (`src/da03/analytics/survival.py`).
+- Case-mix-adjusted agency benchmarking via indirect O/E standardization and HC3-robust log-linear OLS (`src/da03/analytics/benchmarking.py`).
+- Descriptive Workload Pressure Prioritization Index (`src/da03/analytics/workload_pressure.py`).
+- Executed analytical walkthrough notebook (`notebooks/08_survival_analysis.ipynb`), statistical methods documentation (`docs/analytics/statistical_methods.md`), `DEC-011`, and unit tests (`tests/unit/test_statistical_analytics.py`).
+
 ## [0.6.0] - Phase 05: Core SQL Analytics
 
 ### Added
