@@ -12,14 +12,14 @@ flowchart TD
     S2["NYC 311 Official SLA API (cs9t-e3x8)"] --> ING
     ING --> RAW["Immutable Raw Parquet Snapshots (data/raw/)"]
     ING --> META["Ingestion Metadata (raw_meta.ingestion_runs)"]
-    RAW --> DQ["Data Quality & Reconciliation (Pandera + SQL)"]
+    RAW --> DQ["Data Quality & Reconciliation (SQL + Python Gates)"]
     DQ --> DB["DuckDB Analytical Database (database/da03.duckdb)"]
     DB --> SQL["Layered SQL Transformations (sql/01_staging -> 05_marts)"]
     SQL --> MARTS["Curated Analytical Marts"]
     MARTS --> NB["Jupyter Notebooks (Step-by-Step Walkthroughs)"]
     MARTS --> PY["Python Analytics (Survival, Case-Mix, Geospatial, Forecasting)"]
-    PY --> EXP["Curated Exports (data/exports/)"]
-    EXP --> BI["Power BI 5-Page Dashboard"]
+    PY --> EXP["Curated JSON + CSV Exports (dashboards/web/public/data/)"]
+    EXP --> WEB["5-Page Interactive Web Dashboard (Cloudflare Pages)"]
 ```
 
 ## 3. DuckDB Schema Layers

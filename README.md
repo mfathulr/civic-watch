@@ -1,5 +1,7 @@
 # Civic Watch (DA03 - Public Service Operations Intelligence)
 
+**Live Interactive Dashboard:** https://civic-watch.pages.dev
+
 End-to-end public sector operations intelligence platform built on **NYC 311 Service Requests** (`erm2-nwe9`) and **Official 311 Service Level Agreements** (`cs9t-e3x8`), using a reproducible local-first **DuckDB + Parquet + SQL + Python + React** architecture.
 
 ---

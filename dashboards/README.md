@@ -1,6 +1,8 @@
 # Civic Watch Executive Operations Web Dashboard
 
-Static 5-page **React + Vite + Tailwind + Recharts** web application (`dashboards/web/`) consuming curated JSON exports generated directly from DuckDB analytical marts (`scripts/export_dashboard_data.py`).
+**Live Production URL:** https://civic-watch.pages.dev
+
+Static 5-page **React + Vite + Tailwind + Recharts + Leaflet** web application (`dashboards/web/`) consuming curated JSON exports generated directly from DuckDB analytical marts (`scripts/export_dashboard_data.py`).
 
 ## Pages
 

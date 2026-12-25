@@ -1,6 +1,6 @@
 # Statistical & Advanced Analytical Methodology - DA03
 
-Documentation of statistical methods implemented in `src/da03/analytics/` and demonstrated in `notebooks/08_survival_analysis.ipynb`.
+Documentation of statistical methods implemented in `src/analytics/` and demonstrated in `notebooks/08_survival_analysis.ipynb`.
 
 ---
 

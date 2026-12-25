@@ -73,7 +73,10 @@ build/
 Thumbs.db
 ~$*
 
-# Web dashboard build & dependencies
+# Web dashboard build, tooling & dependencies
 node_modules/
 dashboards/web/dist/
+dashboards/web/.vite/
+.cloudflare/
+.wrangler/
 *.tsbuildinfo

@@ -1,6 +1,6 @@
 # Forecasting Methodology - DA03
 
-Documentation of the time-series forecasting framework in `src/da03/forecasting/` and `notebooks/09_forecasting.ipynb`.
+Documentation of the time-series forecasting framework in `src/forecasting/` and `notebooks/09_forecasting.ipynb`.
 
 ## 1. Historical Series Source
 
