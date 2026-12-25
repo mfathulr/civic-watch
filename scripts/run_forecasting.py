@@ -90,7 +90,7 @@ def main() -> None:
     report_json = {
         "series_start": str(series_df["request_date"].min().date()),
         "series_end": str(series_df["request_date"].max().date()),
-        "series_days": int(len(series_df)),
+        "series_days": len(series_df),
         "best_model": best_model,
         "backtest_summary": summary_df.to_dict(orient="records"),
         "horizon_totals": horizon_totals,
