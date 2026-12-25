@@ -8,9 +8,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from da03.config.logging_config import configure_logging
-from da03.config.settings import ProjectSettings, load_yaml_config
-from da03.ingestion.source_profiler import SocrataSourceProfiler, validate_configured_fields
+from src.config.logging_config import configure_logging
+from src.config.settings import ProjectSettings, load_yaml_config
+from src.ingestion.source_profiler import SocrataSourceProfiler, validate_configured_fields
 
 logger = logging.getLogger(__name__)
 

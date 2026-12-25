@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from da03.config.settings import ProjectSettings, load_all_configs, load_yaml_config
+from src.config.settings import ProjectSettings, load_all_configs, load_yaml_config
 
 
 def test_load_all_configs_returns_expected_sections(repo_root: Path) -> None:

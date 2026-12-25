@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 import sys
 
-from da03.config.logging_config import configure_logging
-from da03.config.settings import ProjectSettings
-from da03.storage.duckdb_manager import DuckDBManager
-from da03.transformation.mart_builder import build_analytical_marts
+from src.config.logging_config import configure_logging
+from src.config.settings import ProjectSettings
+from src.storage.duckdb_manager import DuckDBManager
+from src.transformation.mart_builder import build_analytical_marts
 
 logger = logging.getLogger(__name__)
 

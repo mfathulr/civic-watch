@@ -3,9 +3,9 @@ requires = ["setuptools>=69.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "da03"
+name = "civic-watch"
 version = "0.1.0"
-description = "DA03 - Public Service Operations Intelligence (NYC 311 Operational Analytics)"
+description = "Civic Watch (DA03) - Public Service Operations Intelligence (NYC 311 Operational Analytics)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -33,11 +33,12 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["."]
+include = ["src*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["."]
 addopts = "-v --tb=short"
 
 [tool.ruff]

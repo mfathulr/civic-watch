@@ -8,15 +8,15 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from da03.ingestion.pipeline import resolve_date_window
-from da03.ingestion.snapshot_store import (
+from src.ingestion.pipeline import resolve_date_window
+from src.ingestion.snapshot_store import (
     IngestionMetadataTracker,
     IngestionRunRecord,
     compute_sha256,
     write_partitioned_service_requests,
     write_sla_snapshot,
 )
-from da03.storage.duckdb_manager import DuckDBManager
+from src.storage.duckdb_manager import DuckDBManager
 
 
 def test_write_partitioned_service_requests_splits_by_year_month(tmp_path: Path) -> None:

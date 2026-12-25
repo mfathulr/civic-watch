@@ -6,12 +6,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from da03.analytics.benchmarking import (
+from src.analytics.benchmarking import (
     compute_casemix_adjusted_agency_benchmark,
     fit_casemix_log_ols,
 )
-from da03.analytics.survival import estimate_km_summary, kaplan_meier_curve, log_rank_test
-from da03.analytics.workload_pressure import compute_workload_pressure_index
+from src.analytics.survival import estimate_km_summary, kaplan_meier_curve, log_rank_test
+from src.analytics.workload_pressure import compute_workload_pressure_index
 
 
 def test_kaplan_meier_curve_handles_right_censoring() -> None:

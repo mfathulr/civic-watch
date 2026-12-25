@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from da03.storage.duckdb_manager import DEFAULT_SCHEMAS, DuckDBManager
+from src.storage.duckdb_manager import DEFAULT_SCHEMAS, DuckDBManager
 
 
 def test_duckdb_initialize_creates_schemas_and_metadata_table(temp_db_path: Path) -> None:

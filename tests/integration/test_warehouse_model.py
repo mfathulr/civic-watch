@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from da03.quality.checks import run_staging_sql
-from da03.storage.duckdb_manager import DuckDBManager
-from da03.transformation.warehouse_builder import (
+from src.quality.checks import run_staging_sql
+from src.storage.duckdb_manager import DuckDBManager
+from src.transformation.warehouse_builder import (
     build_analytical_warehouse,
     validate_warehouse_integrity,
 )

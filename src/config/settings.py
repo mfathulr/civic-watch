@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 def get_project_root() -> Path:
     """Resolve the repository root directory from this module's location."""
-    return Path(__file__).resolve().parents[3]
+    return Path(__file__).resolve().parents[2]
 
 
 def load_yaml_config(config_name: str, config_dir: Path | None = None) -> dict[str, Any]:

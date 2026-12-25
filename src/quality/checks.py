@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from da03.storage.duckdb_manager import DuckDBManager
+from src.storage.duckdb_manager import DuckDBManager
 
 logger = logging.getLogger(__name__)
 

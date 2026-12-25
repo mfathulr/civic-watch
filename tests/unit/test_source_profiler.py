@@ -7,7 +7,7 @@ from typing import Any
 
 import pandas as pd
 
-from da03.ingestion.source_profiler import SocrataSourceProfiler, validate_configured_fields
+from src.ingestion.source_profiler import SocrataSourceProfiler, validate_configured_fields
 
 
 def test_validate_configured_fields_passes_when_all_present() -> None:

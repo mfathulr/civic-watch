@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from da03.quality.checks import run_staging_sql
-from da03.reporting.dashboard_exporter import export_dashboard_bundle
-from da03.storage.duckdb_manager import DuckDBManager
-from da03.transformation.mart_builder import build_analytical_marts
-from da03.transformation.warehouse_builder import build_analytical_warehouse
+from src.quality.checks import run_staging_sql
+from src.reporting.dashboard_exporter import export_dashboard_bundle
+from src.storage.duckdb_manager import DuckDBManager
+from src.transformation.mart_builder import build_analytical_marts
+from src.transformation.warehouse_builder import build_analytical_warehouse
 
 
 def test_export_dashboard_bundle_writes_valid_json_and_csvs(

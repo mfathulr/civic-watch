@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import logging
 
-from da03.config.logging_config import configure_logging
-from da03.config.settings import ProjectSettings
-from da03.reporting.dashboard_exporter import export_dashboard_bundle
-from da03.storage.duckdb_manager import DuckDBManager
+from src.config.logging_config import configure_logging
+from src.config.settings import ProjectSettings
+from src.reporting.dashboard_exporter import export_dashboard_bundle
+from src.storage.duckdb_manager import DuckDBManager
 
 logger = logging.getLogger(__name__)
 

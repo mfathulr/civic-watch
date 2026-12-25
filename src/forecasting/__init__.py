@@ -1,6 +1,6 @@
 """DA03 workload forecasting and backtesting modules."""
 
-from da03.forecasting.models import (
+from src.forecasting.models import (
     MODEL_REGISTRY,
     ForecastMetrics,
     compute_forecast_metrics,
@@ -10,7 +10,7 @@ from da03.forecasting.models import (
     predict_seasonal_naive,
     rolling_origin_backtest,
 )
-from da03.forecasting.series_extractor import (
+from src.forecasting.series_extractor import (
     fetch_citywide_daily_demand_series,
     persist_daily_series_to_duckdb,
 )

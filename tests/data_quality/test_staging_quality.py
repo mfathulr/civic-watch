@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from da03.quality.checks import run_data_quality_checks, run_staging_sql
-from da03.storage.duckdb_manager import DuckDBManager
+from src.quality.checks import run_data_quality_checks, run_staging_sql
+from src.storage.duckdb_manager import DuckDBManager
 
 
 def _write_synthetic_raw_snapshots(tmp_path: Path) -> tuple[str, str]:

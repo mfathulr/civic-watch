@@ -16,8 +16,8 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
-from da03.config.logging_config import configure_logging
-from da03.config.settings import ProjectSettings
+from src.config.logging_config import configure_logging
+from src.config.settings import ProjectSettings
 
 matplotlib.use("Agg")
 logger = logging.getLogger(__name__)

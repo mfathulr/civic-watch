@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from da03.ingestion.soda_client import (
+from src.ingestion.soda_client import (
     SodaApiClient,
     build_keyset_where_clause,
     normalize_records_to_dataframe,

@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 from typing import Literal
 
-from da03.config.logging_config import configure_logging
-from da03.config.settings import ProjectSettings
-from da03.ingestion.pipeline import IngestionPipeline
+from src.config.logging_config import configure_logging
+from src.config.settings import ProjectSettings
+from src.ingestion.pipeline import IngestionPipeline
 
 
 def parse_args() -> argparse.Namespace:

@@ -9,16 +9,16 @@ from typing import Literal
 
 import pandas as pd
 
-from da03.config.settings import ProjectSettings, load_yaml_config
-from da03.ingestion.snapshot_store import (
+from src.config.settings import ProjectSettings, load_yaml_config
+from src.ingestion.snapshot_store import (
     IngestionMetadataTracker,
     IngestionRunRecord,
     SnapshotArtifact,
     write_partitioned_service_requests,
     write_sla_snapshot,
 )
-from da03.ingestion.soda_client import SodaApiClient
-from da03.storage.duckdb_manager import DuckDBManager
+from src.ingestion.soda_client import SodaApiClient
+from src.storage.duckdb_manager import DuckDBManager
 
 logger = logging.getLogger(__name__)
 
