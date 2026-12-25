@@ -30,7 +30,7 @@ sources:
     update_frequency: periodic
     last_known_update: "2024-03"
     field_mapping:
-      agency: agency_code
+      agency: agency_name
       problem: problem
       problem_details: problem_detail
       additional_details: additional_details
