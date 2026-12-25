@@ -36,7 +36,7 @@ def load_yaml_config(config_name: str, config_dir: Path | None = None) -> dict[s
         data = yaml.safe_load(handle)
 
     if not isinstance(data, dict):
-        raise ValueError(f"Configuration file must contain a YAML mapping: {file_path}")
+        raise TypeError(f"Configuration file must contain a YAML mapping: {file_path}")
     return data
 
 
@@ -98,7 +98,7 @@ class ProjectSettings(BaseModel):
         project_root: Path | None = None,
         config_dir: Path | None = None,
         load_env: bool = True,
-    ) -> "ProjectSettings":
+    ) -> ProjectSettings:
         root = project_root if project_root is not None else get_project_root()
         if load_env:
             load_dotenv(root / ".env")
