@@ -1,0 +1,65 @@
+name: Refresh Civic Watch Dashboard Data
+
+on:
+  schedule:
+    # Weekly refresh every Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Rolling lookback window in days"
+        required: false
+        default: "14"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install Python dependencies
+        run: uv pip install --system -e .
+
+      - name: Run end-to-end Civic Watch refresh
+        env:
+          NYC_OPEN_DATA_APP_TOKEN: ${{ secrets.NYC_OPEN_DATA_APP_TOKEN }}
+        run: |
+          DAYS="${{ github.event.inputs.days || '14' }}"
+          python scripts/refresh_all.py --days "$DAYS"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: dashboards/web/package-lock.json
+
+      - name: Verify web dashboard production build
+        working-directory: dashboards/web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit updated dashboard payload
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboards/web/public/data/dashboard_data.json
+          if git diff --cached --quiet; then
+            echo "No changes to dashboard_data.json."
+          else
+            git commit -m "chore(data): weekly refresh of Civic Watch dashboard payload"
+            git push
+          fi

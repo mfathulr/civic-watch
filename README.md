@@ -55,6 +55,22 @@ python scripts/setup.py
 
 ### 2. Run End-to-End Data & Analytical Pipeline
 
+#### Option A: Single-Command Full Refresh (Recommended)
+
+Refresh live NYC 311 data, run all staging/DQ/warehouse/mart/forecasting steps, and regenerate `dashboards/web/public/data/dashboard_data.json` in one command:
+
+```bash
+# Fetch latest rolling 14-day window + 24-month forecast + export dashboard JSON
+python scripts/refresh_all.py --days 14
+
+# Fast local rebuild from existing raw snapshots (skip API download & forecast)
+python scripts/refresh_all.py --skip-ingest --skip-forecast
+```
+
+Automated weekly refreshes are also configured via GitHub Actions in `.github/workflows/refresh_dashboard.yml` (runs every Monday at 06:00 UTC and supports manual `workflow_dispatch` triggers). Add `NYC_OPEN_DATA_APP_TOKEN` as a repository secret for higher Socrata API rate limits.
+
+#### Option B: Step-by-Step Phase Execution
+
 ```bash
 # Phase 01: Source discovery & bounded profiling
 python scripts/profile_sources.py
