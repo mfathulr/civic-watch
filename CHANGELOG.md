@@ -2,6 +2,13 @@
 
 All notable changes to **DA03 - Public Service Operations Intelligence** are documented in this file.
 
+## [0.9.0] - Phase 08: Workload Forecasting
+
+### Added
+- Server-side 24-month NYC 311 daily series extractor (`src/da03/forecasting/series_extractor.py`).
+- Baseline (Seasonal Naive 7d, Moving Average 14d) and Holt-Winters forecasting models with 4-fold rolling-origin backtesting and empirical 80%/95% prediction intervals (`src/da03/forecasting/models.py`, `scripts/run_forecasting.py`).
+- Executed forecasting notebook (`notebooks/09_forecasting.ipynb`), methodology guide (`docs/analytics/forecasting_methodology.md`), forecasting report (`reports/forecasting_report.md`), `DEC-012`, and unit tests (`tests/unit/test_forecasting.py`).
+
 ## [0.8.0] - Phase 07: Geospatial Intelligence & Recurrence Analysis
 
 ### Added
