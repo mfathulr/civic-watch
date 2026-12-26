@@ -114,3 +114,7 @@ npm run build    # Static production bundle in dashboards/web/dist/
 ## Disclaimer
 
 This repository is an independent analytical simulation using public NYC Open Data datasets (`erm2-nwe9` and `cs9t-e3x8`). It is not an official New York City government performance assessment, does not measure employee productivity, and does not equate demand volume forecasts with staffing headcount requirements.
+
+## License
+
+Released under the [MIT License](LICENSE).

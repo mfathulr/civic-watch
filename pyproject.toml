@@ -7,6 +7,7 @@ name = "civic-watch"
 version = "0.1.0"
 description = "Civic Watch - Public Service Operations Intelligence (NYC 311 Operational Analytics)"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.1.0",
